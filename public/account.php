@@ -141,58 +141,15 @@ $rows = $isOrders
             }
         }
     </style>
+<?php if ($currentUser['role'] === 'client'): ?>
+    <link rel="stylesheet" href="/obiimy.css">
+    <script defer src="/obiimy.js"></script>
+<?php endif; ?>
 </head>
 
 <body>
 
-<header class="site-header">
-
-    <div class="account-top">
-
-        <a class="account-logo" href="/">
-            Ресторан
-        </a>
-
-        <div class="account-user">
-
-            <strong>
-                <?= h($currentUser['first_name']
-                    . ' ' . $currentUser['last_name']) ?>
-            </strong>
-
-            <span class="account-role">
-                Клієнт
-            </span>
-
-            <form method="post" action="/logout.php">
-                <input type="hidden" name="csrf"
-                       value="<?= h(csrfToken()) ?>">
-
-                <button class="button" type="submit">
-                    Вийти
-                </button>
-            </form>
-
-        </div>
-    </div>
-
-    <nav aria-label="Розділи">
-        <a href="/?section=food">Страви</a>
-
-        <a href="/?section=drinks">Напої</a>
-
-        <a href="/account.php?tab=orders"
-           class="<?= $isOrders ? 'active' : '' ?>">
-            Мої замовлення
-        </a>
-
-        <a href="/account.php?tab=reservations"
-           class="<?= !$isOrders ? 'active' : '' ?>">
-            Мої бронювання
-        </a>
-    </nav>
-
-</header>
+<?php $activePage = $tab; require __DIR__ . '/../src/obiimy.php'; ?>
 
 <main class="account-content">
 

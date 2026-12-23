@@ -5,8 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?> | Ресторан</title>
     <link rel="stylesheet" href="/style.css?v=rgr1">
+<?php if ($currentUser['role'] === 'client'): ?>
+    <link rel="stylesheet" href="/obiimy.css">
+    <script defer src="/obiimy.js"></script>
+<?php endif; ?>
 </head>
 <body>
+<?php if ($currentUser['role'] === 'client'): ?>
+    <?php $activePage = $section; require __DIR__ . '/obiimy.php'; ?>
+<?php else: ?>
 <header class="site-header">
     <div class="brand"><a href="/">Ресторан</a><span>Облік ресторану</span></div>
     <?php
@@ -65,6 +72,7 @@ $roleLabels = [
         <?php endif; ?>
 </nav>
 </header>
+<?php endif; ?>
 <main>
     <?php if ($mode === 'list'): ?>
         <div class="page-heading">

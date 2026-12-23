@@ -1,0 +1,21 @@
+(() => {
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  function refresh() {
+    const time = clock.format(new Date());
+    const hour = Number(time.slice(0, 2));
+    const period = hour < 5 || hour >= 22 ? 'night' :
+      hour < 10 ? 'morning' : hour < 17 ? 'day' : 'evening';
+    document.querySelector('.ohall').dataset.period = period;
+    document.querySelector('#kyiv').textContent = 'Київ · ' + time;
+    document.querySelector('#offer').textContent =
+      hour >= 5 && hour < 11 ? 'Комплексні сніданки · 05:00–11:00' :
+      hour >= 11 && hour < 16 ? 'Комплексні обіди · 11:00–16:00' :
+      hour >= 17 && hour < 22 ? 'Вечеря для двох · 17:00–22:00' :
+      'Меню доступне цілодобово';
+  }
+  refresh();
+  setInterval(refresh, 10000);
+  document.addEventListener('visibilitychange', refresh);
+})();
