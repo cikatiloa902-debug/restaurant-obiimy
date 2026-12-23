@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="/catalog.css">
     <link rel="stylesheet" href="/room.css?v=2">
     <script defer src="/catalog.js?v=2"></script>
+    <link rel="stylesheet" href="/basket.css">
+    <script defer src="/basket.js"></script>
 <?php endif; ?>
 </head>
 <body>

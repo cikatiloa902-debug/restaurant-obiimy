@@ -47,6 +47,7 @@ $photos = array_flip([4,7,12,9,5,151,17,13,20,14,132,128]);
                     <div class="price">
                         <span><?= (int) $item['portion'] ?> <?= h($item['unit']) ?> · <?= (int) $item['prep_minutes'] ?> хв</span>
                         <strong><?= h(str_replace(',00', '', number_format((float) $item['price'], 2, ',', ' '))) ?> ₴</strong>
+                        <button type="button" class="basket-add" data-id="<?= $key ?>" data-price="<?= (int) round(100 * $item["price"]) ?>" aria-label="До кошика — <?= h($item["title"]) ?>"></button>
                     </div>
                 </div>
             </article>

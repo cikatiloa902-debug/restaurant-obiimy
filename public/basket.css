@@ -1,0 +1,20 @@
+.catalog .details button.basket-add,#basket-open{background:linear-gradient(#ffe7a8,#ebbd57);color:#032e22;border:1px solid #efd184;border-radius:14px;padding:8px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.catalog .details button.basket-add{grid-column:1/-1;justify-self:end;margin-top:4px}
+.basket-add:before{content:attr(data-label)}
+#basket{margin:0 0 0 auto;box-sizing:border-box;width:min(470px,100%);height:100dvh;max-height:none;max-width:100%;border:0;padding:clamp(18px,3vw,36px);background:#fff7e7;color:#062f24;font:16px/1.45 system-ui;overflow:auto;overscroll-behavior:contain}
+#basket::backdrop{background:#001d1766}
+body:has(#basket[open]){overflow:hidden}
+#basket h2,#basket h3{font:bold 32px Georgia;color:inherit;margin:24px 0;outline:none}
+#basket h3{font-size:23px}
+#basket button{cursor:pointer;color:#07362b;background:transparent;border:1px solid #b79448;padding:8px 12px;border-radius:12px;font:600 15px system-ui}
+#basket button:first-child,#basket b{float:right}
+#basket button:first-child{font-size:21px}
+#basket button:hover{background:#f4da97;color:#032e22}
+#basket div{padding:18px 0;border-bottom:1px solid #dbc99f;display:flow-root}
+#basket img{float:left;width:23%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0 14px 10px 0}
+#basket p{margin:6px 0 12px;overflow-wrap:anywhere}
+#basket button.remove{display:block;clear:both;border:0;font-size:13px;text-decoration:underline}
+#basket button.primary,#basket button.option{display:block;width:100%;margin:20px 0;padding:16px;font:bold 21px Georgia}
+#basket button.primary{background:#063629;color:#ffe19a}
+#basket form,#basket label{display:block;margin:14px 0}
+#basket input{display:block;box-sizing:border-box;width:100%;padding:11px;background:#fffdf8;color:#10382d;border:1px solid #b79448;border-radius:10px;font:16px system-ui}

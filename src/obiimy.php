@@ -15,6 +15,9 @@ $links = [
             <?php endforeach; ?>
         </nav>
         <strong><?= h($currentUser['first_name']) ?></strong>
+        <?php if (!empty($catalog)): ?>
+            <button type="button" id="basket-open" data-key="<?= $_SESSION["basket_nonce"] ??= bin2hex(random_bytes(12)) ?>">Кошик · 0</button>
+        <?php endif; ?>
         <form method="post" action="/logout.php">
             <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
             <button type="submit">Вийти</button>
