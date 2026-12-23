@@ -60,7 +60,27 @@ try {
         if (!preg_match('/\A.{0,100}\z/us', $search)) {
             $search = '';
         }
-        if (isset($entity['count'])) {
+        $catalog = $currentUser['role'] === 'client' && in_array($section, ['food', 'drinks'], true);
+        if ($catalog) {
+            $sql = "SELECT i.*, k.title AS cuisine, c.title AS category
+                    FROM obi_item i
+                    JOIN obi_collection k ON k.id = i.collection_id
+                    JOIN obi_category c ON c.id = i.category_id
+                    WHERE i.kind IN (:first_kind, :second_kind)
+                    ORDER BY i.category_id, i.id";
+            $rows = query($sql, $section === 'food'
+                ? ['first_kind' => 'food', 'second_kind' => 'combo']
+                : ['first_kind' => 'drink', 'second_kind' => 'drink'])->fetchAll();
+            $parts = [];
+            if ($section === 'food') {
+                $components = query("SELECT p.combo_id, p.is_gift, i.title
+                    FROM obi_component p JOIN obi_item i ON i.id = p.item_id
+                    ORDER BY p.combo_id, p.is_gift, i.id")->fetchAll();
+                foreach ($components as $part) {
+                    $parts[$part['combo_id']][] = $part['title'] . ($part['is_gift'] ? ' (у подарунок)' : '');
+                }
+            }
+        } elseif (isset($entity['count'])) {
             $term = '%' . strtr($search, ['=' => '==', '%' => '=%', '_' => '=_']) . '%';
             $bindings = ['number' => $term, 'client' => $term, 'status' => $term];
             $index = 0;

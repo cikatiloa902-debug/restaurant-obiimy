@@ -3,11 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= h($title) ?> | Ресторан</title>
+    <title><?= h($title) ?> | <?= $currentUser['role'] === 'client' ? 'Обійми' : 'Ресторан' ?></title>
     <link rel="stylesheet" href="/style.css?v=rgr1">
 <?php if ($currentUser['role'] === 'client'): ?>
     <link rel="stylesheet" href="/obiimy.css">
     <script defer src="/obiimy.js"></script>
+    <link rel="stylesheet" href="/catalog.css">
+    <script defer src="/catalog.js"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -74,6 +76,9 @@ $roleLabels = [
 </header>
 <?php endif; ?>
 <main>
+    <?php if ($mode === 'list' && !empty($catalog)): ?>
+        <?php require __DIR__ . '/catalog.php'; ?>
+    <?php else: ?>
     <?php if ($mode === 'list'): ?>
         <div class="page-heading">
             <div>
@@ -221,6 +226,7 @@ $showActions =
                 <a class="button" href="<?= h(url($section)) ?>">Скасувати</a>
             </div>
         </form>
+    <?php endif; ?>
     <?php endif; ?>
 </main>
 </body>
