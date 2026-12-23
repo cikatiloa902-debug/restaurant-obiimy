@@ -9,8 +9,8 @@
     <link rel="stylesheet" href="/obiimy.css">
     <script defer src="/obiimy.js?v=room1"></script>
     <link rel="stylesheet" href="/catalog.css">
-    <link rel="stylesheet" href="/room.css?v=1">
-    <script defer src="/catalog.js"></script>
+    <link rel="stylesheet" href="/room.css?v=2">
+    <script defer src="/catalog.js?v=2"></script>
 <?php endif; ?>
 </head>
 <body>

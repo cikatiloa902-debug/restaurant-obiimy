@@ -4,6 +4,15 @@
   const search = menu.querySelector('#find-item');
   const cuisine = menu.querySelector('#cuisine');
   const buttons = menu.querySelectorAll('.choices button');
+  // Keep both meal deals together, including after a filter reset.
+  const combos = [...buttons].filter(b =>
+    ['Комплексні сніданки', 'Комплексні обіди'].includes(b.value));
+  if (combos.length) {
+    const row = document.createElement('div');
+    row.className = 'meal-deals';
+    menu.querySelector('.choices').append(row);
+    row.append(...combos);
+  }
   const cards = [...menu.querySelectorAll('article')];
   let category = '';
   function refresh() {
