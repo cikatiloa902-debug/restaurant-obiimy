@@ -30,7 +30,9 @@ $photos = array_flip([4,7,12,9,5,151,17,13,20,14,132,128]);
             $image = $photos[$key] ?? null;
         ?>
             <article data-category="<?= h($item['category']) ?>" data-cuisine="<?= h($item['cuisine']) ?>">
-                <?php if ($image !== null): ?>
+                <?php if (is_file(__DIR__ . "/../html/menu/$key.webp")): ?>
+                    <img class="menu-picture" src="/menu/<?= $key ?>.webp" alt="" loading="lazy" width="334" height="290">
+                <?php elseif ($image !== null): ?>
                     <div class="dish-photo" style="background-position:<?= ($image % 4)*100/3 ?>% <?= intdiv($image,4)*50 ?>%"></div>
                 <?php endif; ?>
                 <div class="details">

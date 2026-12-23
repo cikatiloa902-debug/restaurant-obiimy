@@ -13,3 +13,8 @@
 .catalog h2{font:bold 24px Georgia;color:#073c30;margin:9px 0}
 .catalog .price{justify-content:space-between;border-top:1px solid #e4dac4;margin-top:16px;padding-top:12px;color:#506158}
 .catalog strong{font-size:21px;color:#073c30}
+.catalog .menu-picture{display:block;width:100%;height:auto}
+.catalog .items{align-items:stretch}
+.catalog article:not([hidden]){display:flex;flex-direction:column}
+.catalog .details{flex:1;display:flex;flex-direction:column}
+.catalog .price{margin-top:auto}
