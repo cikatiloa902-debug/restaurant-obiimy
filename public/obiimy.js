@@ -6,8 +6,9 @@
     const time = clock.format(new Date());
     const hour = Number(time.slice(0, 2));
     const period = hour < 5 || hour >= 22 ? 'night' :
-      hour < 10 ? 'morning' : hour < 17 ? 'day' : 'evening';
+      hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
     document.querySelector('.ohall').dataset.period = period;
+    if (document.querySelector(".catalog")) document.body.dataset.room = period;
     document.querySelector('#kyiv').textContent = 'Київ · ' + time;
     document.querySelector('#offer').textContent =
       hour >= 5 && hour < 11 ? 'Комплексні сніданки · 05:00–11:00' :

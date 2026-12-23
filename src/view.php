@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="/style.css?v=rgr1">
 <?php if ($currentUser['role'] === 'client'): ?>
     <link rel="stylesheet" href="/obiimy.css">
-    <script defer src="/obiimy.js"></script>
+    <script defer src="/obiimy.js?v=room1"></script>
     <link rel="stylesheet" href="/catalog.css">
+    <link rel="stylesheet" href="/room.css?v=1">
     <script defer src="/catalog.js"></script>
 <?php endif; ?>
 </head>

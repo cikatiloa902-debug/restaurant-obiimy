@@ -1,0 +1,81 @@
+/* One fixed room behind the customer catalogue and its heading. */
+body[data-room] {
+  --pine:#00271d; --gold:#efcb83; --cream:#fff6e5;
+  --panel:72%; background:#03231b; isolation:isolate;
+}
+body[data-room=morning] {--scene:url("/room/morning.webp")}
+body[data-room=day] {--scene:url("/room/day.webp")}
+body[data-room=evening] {--scene:url("/room/evening.webp")}
+body[data-room=night] {--scene:url("/room/night.webp")}
+body[data-room]::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg,transparent 11%,#00170f59 26%,#00170f70 50%,#00170f59 74%,transparent 89%),
+    var(--scene) center / 100% 100% no-repeat;
+}
+[data-room] .obi {background:transparent;color:var(--cream)}
+[data-room] .obar {background:var(--pine)}
+[data-room] .ohall::before,[data-room] .ohall::after {content:none}
+[data-room] .ohall {
+  width:var(--panel); margin:auto; box-sizing:border-box; display:block;
+  padding:22px 3%; min-height:0; text-shadow:0 2px 6px #000;
+}
+[data-room] .ohall small {display:block;padding-right:135px;color:#ffe69d}
+[data-room] .ohall time {position:absolute;right:4%;top:14px}
+[data-room] .ohall p {
+  text-align:center; margin:18px auto; font-size:clamp(36px,3.35vw,64px);
+}
+[data-room] .ohall #offer {font-size:15px}
+[data-room] main {
+  width:var(--panel); max-width:none; margin:0 auto 32px;
+  padding:0; background:transparent; box-sizing:border-box;
+}
+[data-room] .catalog {
+  background:var(--pine);border:1px solid var(--gold);border-radius:22px;
+  padding:clamp(16px,1.8vw,34px);box-shadow:0 10px 35px #0004;color:var(--cream);
+}
+.catalog h1 {color:var(--cream);margin:0;font:bold clamp(32px,2.7vw,48px)/1.1 Georgia,serif}
+.catalog .tools input,.catalog .tools select,.catalog #reset-menu {
+  border-radius:14px;background:var(--cream);color:#062b22;box-sizing:border-box;
+}
+.catalog .choices button {
+  background:transparent;color:var(--cream);border-color:#d4b16d;
+  padding:8px 15px;min-height:38px;
+}
+.catalog .choices button:hover {background:#254a39}
+.catalog .choices button[aria-pressed=true],.catalog #reset-menu:hover {
+  color:#10291d;background:linear-gradient(#ffe49b,#efbd58);border-color:#ffe3a3;
+}
+.catalog :focus-visible {outline:3px solid #ffdb84;outline-offset:3px}
+.catalog #found {margin:14px 0;color:#ffe6b6;font-weight:600}
+.catalog .items {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1vw,20px)}
+.catalog article {background:var(--cream);color:#173e31;min-width:0;border-color:#e5cc98}
+.catalog .details {padding:16px}
+.catalog .details p {color:#365449}
+.catalog .details h2 {font-size:clamp(20px,1.4vw,26px)}
+.catalog .price {flex-wrap:wrap}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .catalog article {transition:transform .2s,box-shadow .2s}
+  .catalog article:hover {transform:translateY(-3px);box-shadow:0 5px 18px #0006}
+}
+@media(max-width:1200px) {
+  body[data-room] {--panel:84%}
+}
+@media(max-width:940px) {
+  body[data-room] {--panel:94%}
+  .catalog .items {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-aspect-ratio: 4/3), (min-aspect-ratio: 5/2) {
+  body[data-room]::before {background-size:cover}
+}
+@media(max-width:640px) {
+  [data-room] .ohall {padding:16px 4px;text-align:center}
+  [data-room] .ohall small {padding:0}
+  [data-room] .ohall time {position:static;display:inline-block;margin-top:10px;font-size:13px}
+  [data-room] .ohall p {font-size:clamp(24px,7.4vw,36px);margin:12px auto}
+  [data-room] .catalog {padding:13px;border-radius:16px}
+  .catalog .items {grid-template-columns:minmax(0,1fr)}
+  .catalog .tools input {flex-basis:100%;font-size:16px}
+  .catalog .tools select {flex-basis:130px;font-size:16px}
+  .catalog .choices {gap:6px}
+  .catalog .choices button {padding:8px 11px;font-size:14px}
+}
