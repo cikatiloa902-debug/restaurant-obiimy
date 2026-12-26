@@ -44,6 +44,17 @@ try {
     $to = is_string($to) ? $to : '';
 }
 
+$today = new DateTimeImmutable('today', new DateTimeZone('Europe/Kyiv'));
+$channels = ['cash'=>'Готівка','card'=>'Картка','archive'=>'Архів · спосіб невідомий'];
+if ($data !== null) {
+    $booked = array_sum(array_column($data['tables'],'booked'));
+    $active = array_sum(array_column($data['tables'],'total'));
+    $done = array_sum(array_column($data['tables'],'done'));
+    $earned = array_sum(array_column($data['methods'],'earned')) / 100;
+    $spent = array_sum(array_column($data['methods'],'spent')) / 100;
+    $peak = max(array_merge([1],array_column($data['dailyRevenue'],'revenue')));
+}
+
 // CSV_EXPORT_ANALYTICS
 if (($_GET['export'] ?? '') === 'csv') {
 
@@ -101,6 +112,26 @@ if (($_GET['export'] ?? '') === 'csv') {
         )
     ]);
 
+    $writeRow([]);
+    $writeRow(['Період', $from ?: 'Початок', $to ?: 'Без обмежень']);
+    $writeRow(['Спосіб','Оплат','Сума, грн','Кешбек, грн','Бонусами, грн']);
+    foreach ($data['methods'] as $m) {
+        $writeRow([$channels[$m['channel']],$m['n'],number_format((float)$m['revenue'],2,',',''),
+            number_format($m['earned']/100,2,',',''),number_format($m['spent']/100,2,',','')]);
+    }
+    foreach (['topFood'=>'Страви й комплекси','topDrinks'=>'Напої'] as $key=>$caption) {
+        $writeRow([$caption,'Порцій']);
+        foreach ($data[$key] as $line) {
+            $name = (string)$line['name'];
+            if (preg_match('/^\s*[=+@-]/u',$name)) $name = "'".$name;
+            $writeRow([$name,$line['total']]);
+        }
+    }
+    $writeRow(['Столик','Бронювань','Без скасованих','Завершено']);
+    foreach ($data['tables'] as $r) {
+        $writeRow([(int)$r['table_number'],$r['booked'],$r['total'],$r['done']]);
+    }
+
     if (fclose($out)) {
         try {
             require_once __DIR__ . '/../src/audit.php';
@@ -129,7 +160,7 @@ function analyticsMoney($value): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>&#1040;налітика | &#1056;есторан</title>
+    <title>Аналітика | Обійми</title>
     <link rel="stylesheet" href="/style.css?v=rgr1">
     <style>
         .analytics {
@@ -409,9 +440,36 @@ function analyticsMoney($value): string
         }
     }
 
+    .reportbar{display:flex;align-items:center;justify-content:space-between;background:#04352b;padding:16px 6%;color:#ffdc90}
+    .reportbar a{color:inherit}
+    .reportbar b{font:bold 30px Georgia}
+    .reportbar b:before{content:"";display:inline-block;vertical-align:middle;width:46px;height:48px;background:url(/obiimy-original.png) 4.3% 33% / 153.6px 102.4px no-repeat}
+    .analytics .ranges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .analytics .ranges a{border-radius:28px;padding:8px 16px;text-decoration:none;color:#073b30;border:1px solid #ccb37d}
+    .analytics .ranges a:hover,.analytics .ranges a[aria-current]{background:#ffdf92}
+    .analytics .bar{display:block;height:7px;border-radius:5px;background:#efeadd;margin-top:5px}
+    .analytics .bar i{display:block;height:100%;border-radius:inherit;background:#147458}
+    .analytics .trend{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+    .analytics .trend td:last-child{font-weight:bold;text-align:right}
+    @media screen{
+      body{margin:0;background:#fffaef;color:#073a2e}
+      .analytics{max-width:1240px}
+      .analytics h2{font-family:Georgia,serif;color:#063c30}
+      .analytics .box,.analytics .filters,.analytics .stat{background:#fffefa;border:1px solid #d8c8a2;border-radius:16px}
+      .analytics .grid .stat:first-child{background:linear-gradient(115deg,#052e26,#10644c)}
+      .analytics .grid .stat:first-child strong,.analytics .grid .stat:first-child span{color:#ffe09a}
+      .analytics .btn:not(.secondary){background:#073b30;color:#ffe09a}
+      .analytics th{background:#f4eddc}
+      .analytics .box{overflow:auto}
+      .analytics .trend table,.analytics .tables table{min-width:0}
+      .analytics .trend td,.analytics .tables td{white-space:normal}
+    }
+    @media(max-width:900px){.analytics .trend,.analytics .tables{grid-template-columns:1fr}}
+    @media print{.analytics .trend{display:block}.analytics .bar{display:none}.analytics .trend aside{break-inside:avoid}}
 </style>
 </head>
 <body>
+<header class="reportbar no-print"><b>Обійми</b><a href="/pay.php">Каса та чеки →</a></header>
 <main class="analytics">
 
     <div class="analytics-top">
@@ -419,9 +477,9 @@ function analyticsMoney($value): string
             <a class="no-print" href="/">
                 &larr; &#1053;а головну
             </a>
-            <h1>&#1040;налітика ресторану</h1>
+        <h1>Аналітика · Обійми</h1>
             <div class="muted">
-                &#1057;татистика роботи ресторану
+            Дані за київським часом
             </div>
         </div>
 
@@ -443,7 +501,12 @@ function analyticsMoney($value): string
         </button>
     </div>
 
-    <h2>&#1060;інансові показники</h2>
+    <nav class="ranges no-print" aria-label="Період звіту">
+    <?php foreach ([1=>'Сьогодні',7=>'7 днів',30=>'30 днів',0=>'Увесь час'] as $days=>$label):
+        $start=$days ? $today->modify('-'.($days-1).' days')->format('Y-m-d') : '';
+        $end=$days ? $today->format('Y-m-d') : ''; ?>
+        <a href="<?= h('/analytics.php?'.http_build_query(['from'=>$start,'to'=>$end])) ?>" <?= $start===$from && $end===$to?'aria-current="true"':'' ?>><?= $label ?></a>
+    <?php endforeach; ?></nav>
 
     <form method="get" class="filters no-print">
         <label>
@@ -481,10 +544,10 @@ function analyticsMoney($value): string
     ?>
 
     <p class="muted">
-        &#1055;еріод оплат:
+        Оплати та візити за період
         <?= $from ? h($from) : '&#1079; початку' ?>
         &mdash;
-        <?= $to ? h($to) : '&#1076;о сьогодні' ?>
+        <?= $to ? h($to) : 'без обмежень' ?>
     </p>
 
     <div class="grid">
@@ -517,6 +580,7 @@ function analyticsMoney($value): string
 
     </div>
 
+    <div class="trend">
     <div class="box">
         <h2>&#1042;иручка за днями</h2>
         <table>
@@ -536,7 +600,7 @@ function analyticsMoney($value): string
                             strtotime($row['transaction_date']))) ?>
                     </td>
                     <td><?= (int)$row['payment_count'] ?></td>
-                    <td><?= analyticsMoney($row['revenue']) ?></td>
+                <td><?= analyticsMoney($row['revenue']) ?><span class="bar"><i style="width:<?= round(100*$row['revenue']/$peak,2) ?>%"></i></span></td>
                 </tr>
             <?php endforeach; ?>
 
@@ -552,8 +616,97 @@ function analyticsMoney($value): string
         </table>
     </div>
 
-    <h2 class="print-page-two">&#1047;агальна статистика за весь час</h2>
+    <aside><div class="box"><h2>Способи оплати</h2>
+    <table><thead><tr><th>Спосіб</th><th>Оплат</th><th>Сума, грн</th></tr></thead><tbody>
+    <?php foreach ($data['methods'] as $m): ?>
+    <tr><td><?= h($channels[$m['channel']]) ?></td><td><?= (int)$m['n'] ?></td>
+    <td><?= analyticsMoney($m['revenue']) ?><span class="bar"><i style="width:<?= round(100*$m['revenue']/max(0.01,(float)$p['revenue']),2) ?>%"></i></span></td></tr>
+    <?php endforeach; ?>
+    <?php if (!$data['methods']): ?><tr><td colspan="3">Оплат немає</td></tr><?php endif; ?>
+    </tbody></table></div>
+    <div class="box"><h2>Бонусна програма</h2><table>
+    <tr><td>Нараховано кешбеку</td><td><?= analyticsMoney($earned) ?> ₴</td></tr>
+    <tr><td>Списано бонусів</td><td><?= analyticsMoney($spent) ?> ₴</td></tr>
+    </table></div></aside></div>
+    <h2 class="print-page-two">Бронювання та продажі</h2>
+    <p class="muted"><?= h($from ?: 'Початок') ?> — <?= h($to ?: 'без обмежень') ?> · Бронювання за датою візиту, продажі за датою оплати.</p>
+    <div class="grid">
+    <?php foreach (['Бронювань'=>$booked,'Без скасованих'=>$active,'Скасовано'=>$booked-$active,'Завершено візитів'=>$done] as $label=>$n): ?>
+        <div class="stat"><span><?= h($label) ?></span><strong><?= (int)$n ?></strong></div>
+    <?php endforeach; ?></div>
 
+    <div class="tables">
+
+        <div class="box">
+            <h2>ТОП-5 страв і комплексів</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>&#1053;азва</th>
+                        <th>&#1050;ількість</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <?php if (!$data['topFood']): ?><tr><td colspan="2">Немає даних</td></tr><?php endif; ?>
+                <?php foreach ($data['topFood'] as $row): ?>
+                    <tr>
+                        <td><?= h($row['name']) ?></td>
+                        <td><?= (int)$row['total'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>&#1058;&#1054;&#1055;-5 напоїв</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>&#1053;азва</th>
+                        <th>&#1050;ількість</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <?php if (!$data['topDrinks']): ?><tr><td colspan="2">Немає даних</td></tr><?php endif; ?>
+                <?php foreach ($data['topDrinks'] as $row): ?>
+                    <tr>
+                        <td><?= h($row['name']) ?></td>
+                        <td><?= (int)$row['total'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>Столики без скасувань</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>&#1057;толик</th>
+                        <th>&#1050;ількість</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <?php if (!array_sum(array_column($data['tables'],'total'))): ?><tr><td colspan="2">Немає даних</td></tr><?php endif; ?>
+                <?php foreach ($data['tables'] as $row): if (!$row['total']) continue; ?>
+                    <tr>
+                        <td>&#8470; <?= (int)$row['table_number'] ?></td>
+                        <td><?= (int)$row['total'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <p class="muted">
+        Рейтинг за порціями в оплачених виконаних замовленнях зі старого й нового меню. Архівні бронювання без статусу враховано в кількості, але не в завершених візитах.
+    </p>
+
+    <h2>Загальна статистика за весь час</h2>
     <div class="grid">
 
         <div class="stat">
@@ -592,75 +745,6 @@ function analyticsMoney($value): string
         </div>
 
     </div>
-
-    <div class="tables">
-
-        <div class="box">
-            <h2>&#1058;&#1054;&#1055;-5 страв</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>&#1053;азва</th>
-                        <th>&#1050;ількість</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($data['topFood'] as $row): ?>
-                    <tr>
-                        <td><?= h($row['name']) ?></td>
-                        <td><?= (int)$row['total'] ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="box">
-            <h2>&#1058;&#1054;&#1055;-5 напоїв</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>&#1053;азва</th>
-                        <th>&#1050;ількість</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($data['topDrinks'] as $row): ?>
-                    <tr>
-                        <td><?= h($row['name']) ?></td>
-                        <td><?= (int)$row['total'] ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="box">
-            <h2>&#1041;ронювання столиків</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>&#1057;толик</th>
-                        <th>&#1050;ількість</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($data['tables'] as $row): ?>
-                    <tr>
-                        <td>&#8470; <?= (int)$row['table_number'] ?></td>
-                        <td><?= (int)$row['total'] ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
-    </div>
-
-    <p class="muted">
-        &#1056;ейтинг страв і напоїв сформовано за виконаними замовленнями.
-    </p>
-
     <?php endif; ?>
 
 </main>
