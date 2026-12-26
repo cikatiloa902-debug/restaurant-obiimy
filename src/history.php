@@ -40,6 +40,7 @@ $activePage='orders';
 <?php require __DIR__.'/obiimy.php'; ?>
 <main><section class="catalog history">
 <h1>Мої замовлення</h1>
+<p style="text-align:center"><a style="color:#ffe198" href="/pay.php">Оплата · Бонуси · Чеки</a></p>
 <div id="sync" role="status"></div>
 <div id="tickets">
 <?php if(!$orders): ?><p>Ви ще не робили замовлень. <a href="/">Переглянути меню</a></p><?php endif; ?>
