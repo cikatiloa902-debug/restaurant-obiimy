@@ -58,13 +58,21 @@ $items=query('SELECT l.item_id,l.title,SUM(l.qty) portions FROM obi_bill b JOIN 
  WHERE b.client_id=:id GROUP BY l.item_id,l.title ORDER BY portions DESC,l.item_id LIMIT 4',$args)->fetchAll(PDO::FETCH_ASSOC);
 $visits=query("SELECT r.reserved_date,r.table_number FROM reservation r JOIN obi_visit v USING(reservation_id)
  WHERE r.user_id=:id AND v.state='done' ORDER BY r.reserved_date DESC,r.reservation_id DESC LIMIT 5",$args)->fetchAll(PDO::FETCH_ASSOC);
-$activePage='profile';
+$onlySaved=input($_GET,'tab')==='favorites';
+$activePage=$onlySaved?'favorites':'profile';
+$catalog=true;
 ?>
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мій профіль · Обійми</title>
+<title><?=$onlySaved?"Обране":"Мій профіль"?> · Обійми</title>
 <link rel="stylesheet" href="/obiimy.css"><link rel="stylesheet" href="/profile.css">
+<link rel="stylesheet" href="/basket.css">
+<script defer src="/basket.js?v=3" data-csrf="<?=h(csrfToken())?>"></script>
 <body class="guest"><?php require __DIR__.'/../src/obiimy.php'; ?>
 <main id="guest">
+<?php if($onlySaved): ?>
+<h1>Обране</h1>
+<nav><a href="/profile.php">Мій профіль</a><a href="/?section=food">Страви</a><a href="/?section=drinks">Напої</a></nav>
+<?php require __DIR__.'/../src/saved-grid.php'; else: ?>
 <h1>Мій профіль</h1>
 <?php if($notice): ?><p role="status"><?=h($notice)?></p><?php endif; ?>
 <?php if($error): ?><p role="alert"><?=h($error)?></p><?php endif; ?>
@@ -77,7 +85,8 @@ $activePage='profile';
 <div class="metrics">
 <?php foreach(['Оплачених замовлень'=>$stats['orders_n'],'Сплачено'=>guestMoney($stats['total']),'Середній чек'=>guestMoney($stats['total']/max(1,$stats['payments'])),'Нараховано'=>guestMoney($stats['earned']),'Списано'=>guestMoney($stats['spent'])] as $label=>$value): ?>
 <section><?=h($label)?><strong><?=h($value)?></strong></section><?php endforeach; ?></div>
-<section><h2>Улюблені страви та напої</h2>За кількістю порцій у деталізованих чеках
+<?php require __DIR__.'/../src/saved-grid.php'; ?>
+<section><h2>Найчастіше замовляєте</h2>За кількістю порцій у деталізованих чеках
 <div class="foods"><?php foreach($items as $i): ?><div><img alt="" src="/menu/<?=(int)$i['item_id']?>.webp"><?=h($i['title'])?> × <?=(int)$i['portions']?></div><?php endforeach; ?></div>
 <?php if(!$items): ?>Ще немає покупок із меню.<?php endif; ?></section>
 <section><h2>Останні завершені візити</h2>
@@ -97,4 +106,4 @@ $activePage='profile';
 <?php endif; ?>
 <label>Поточний пароль<input required type="password" autocomplete="current-password" name="old"></label>
 <button>Зберегти зміни</button></form></details>
-<?php endforeach; ?></main></body></html>
+<?php endforeach; ?><?php endif; ?></main></body></html>

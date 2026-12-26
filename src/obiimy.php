@@ -5,6 +5,10 @@ $links = [
     'orders' => ['Мої замовлення', '/account.php?tab=orders'],
     'reservations' => ['Мої бронювання', '/account.php?tab=reservations'],
 ];
+if (($currentUser['role']??'')==='client') {
+    require __DIR__.'/favorites.php';
+    $links['favorites']=['♡ Обране · '.count($saved),'/profile.php?tab=favorites'];
+}
 ?>
 <header class="obi">
     <div class="obar">
