@@ -15,9 +15,44 @@ button,select{font:inherit;padding:10px 16px;border:1px solid #c4a867;border-rad
 button{background:#063e30;color:#ffdf95;font-weight:bold}
 button:hover{background:#105841}
 [role=alert]{color:#a12e29}
+header b:before{content:"";display:inline-block;vertical-align:middle;width:46px;height:48px;margin-right:8px;background:url(/obiimy-original.png) 4.3% 33% / 153.6px 102.4px no-repeat;mix-blend-mode:screen}
+header{flex-wrap:wrap;gap:12px;padding-block:12px}
+main{width:min(92%,1100px)}
+h1{font-size:clamp(32px,4vw,46px);margin-bottom:0}
+section{background:radial-gradient(circle at 92% 140%,transparent 22%,#eac57555 22.2%,transparent 22.5%,transparent 26%,#eac57555 26.2%,transparent 26.5%),linear-gradient(120deg,#042b21,#11604b);padding:32px;box-shadow:0 8px 24px #39250015}
+strong{font-size:40px}
+.metrics,.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.metrics div,.filters{background:#fffefa;border:1px solid #ddcda8;border-radius:16px;padding:18px}
+.metrics b{color:#084838;font-size:24px}
+.charts{grid-template-columns:1fr 1fr}
+meter{display:block;width:100%;height:14px}
+em{float:right;font-style:normal;font-weight:bold;white-space:nowrap}
+.line{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #eee4cf;break-inside:avoid}
+.line img{width:82px;height:56px;object-fit:cover;border-radius:9px}
+.line span{flex:1;font-weight:600}
+.line small{display:block;color:#596b62;font-weight:400}
+.filters{display:flex;gap:12px;flex-wrap:wrap}
+.filters input{border:1px solid #c4a867;border-radius:10px;padding:10px;font:inherit;min-width:0}
+#term{flex:1 1 270px}
+.receipt{border-top:4px solid #b99243;box-shadow:0 5px 20px #38210009}
+.receipt h3:last-of-type{border-top:1px dashed #b99b61;padding-top:12px}
+mark{color:#165690;background:#e4efff;border-radius:24px;padding:4px 12px}
+mark:before{content:'▣ '}
+[data-kind=cash] mark{background:#dcf3df;color:#13573f}
+[data-kind=cash] mark:before{content:'₴ '}
+@media(max-width:740px){
+.metrics,.charts{grid-template-columns:1fr;gap:6px}
+.line{gap:8px;font-size:14px;flex-wrap:wrap}
+.line img{width:50px;height:44px}
+.filters>*{width:100%;box-sizing:border-box}
+section{padding:20px}
+}
 @media print{
-body{background:white;color:black}
-header,main>:not(.printing),button{display:none}
-main{font-size:0;margin:0 auto}
-.printing{font-size:14px;border:none;outline:none!important}
+body{background:white;color:black;font:11pt/1.4 system-ui}
+header,main>:not(#receipts),#receipts>:not(.printing),button,img{display:none}
+main{width:100%;margin:0}
+.receipt.printing{display:block;max-width:135mm;margin:auto;border:none;outline:none;box-shadow:none;padding:0}
+.printing:before{content:'Обійми';display:block;text-align:center;font:bold 24pt Georgia;margin-bottom:16px}
+.printing:after{content:'Дякуємо за візит!';display:block;text-align:center;margin-top:24px}
+mark{color:black}
 }
