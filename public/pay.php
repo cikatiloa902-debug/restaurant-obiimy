@@ -92,7 +92,7 @@ function dishPhoto($line,$photos){
 ?>
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/loyalty.css?v=2"><title>Обійми · Оплати</title><link rel="stylesheet" href="/pay.css?v=2"><script defer src="/pay.js?v=2"></script>
-<header><a href="<?= $staff?'/':'/account.php?tab=orders' ?>">← <?= $staff?'До кабінету':'Мої замовлення' ?></a><?php if($role==='admin'): ?><a href="/analytics.php">Аналітика · CSV</a><?php endif; ?><?php require __DIR__."/../src/bell.php"; ?><b>Обійми</b></header>
+<header><a href="<?= $staff?'/':'/account.php?tab=orders' ?>">← <?= $staff?'До кабінету':'Мої замовлення' ?></a><?php if($role==='admin'): ?><a href="/analytics.php">Аналітика · CSV</a><a href="/reviews.php">Відгуки</a><?php endif; ?><?php require __DIR__."/../src/bell.php"; ?><b>Обійми</b></header>
 <main><h1><?= $staff?'Каса':'Оплата та бонуси' ?></h1>
 <p>Навчальний режим · Кошти не списуються. Сума за меню без вартості доставки.</p>
 <?php if($error): ?><p role="alert"><?= h($error) ?></p><?php endif; ?>

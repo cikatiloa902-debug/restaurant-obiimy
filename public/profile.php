@@ -102,7 +102,7 @@ $catalog=true;
 </div>
 <?php endforeach; ?>
 </div></details>
-<nav><a href="/account.php?tab=orders">Мої замовлення</a><a href="/account.php?tab=reservations#visits">Мої бронювання</a><a href="/pay.php">Мої чеки та бонуси →</a></nav>
+<nav><a href="/account.php?tab=orders">Мої замовлення</a><a href="/account.php?tab=reservations#visits">Мої бронювання</a><a href="/pay.php">Мої чеки та бонуси →</a><a href="/reviews.php">Мої відгуки</a></nav>
 <div class="metrics">
 <?php foreach(['Оплачених замовлень'=>$stats['orders_n'],'Сплачено'=>guestMoney($stats['total']),'Середній чек'=>guestMoney($stats['total']/max(1,$stats['payments'])),'Нараховано'=>guestMoney($stats['earned']),'Списано'=>guestMoney($stats['spent'])] as $label=>$value): ?>
 <section><?=h($label)?><strong><?=h($value)?></strong></section><?php endforeach; ?></div>

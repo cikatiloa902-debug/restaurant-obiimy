@@ -7,6 +7,8 @@ $links = [
 ];
 if (($currentUser['role']??'')==='client') {
     require __DIR__.'/favorites.php';
+    require __DIR__."/ratings.php";
+    echo '<link rel="stylesheet" href="/rating-link.css">';
     $links['favorites']=['♡ Обране · '.count($saved),'/profile.php?tab=favorites'];
 }
 ?>
