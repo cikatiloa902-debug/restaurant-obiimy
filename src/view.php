@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= h($title) ?> | <?= $currentUser['role'] === 'client' ? 'Обійми' : 'Ресторан' ?></title>
+    <title><?= h($title) ?> | Обійми</title>
     <link rel="stylesheet" href="/style.css?v=rgr1">
 <?php if ($currentUser['role'] === 'client'): ?>
     <link rel="stylesheet" href="/obiimy.css">
@@ -14,13 +14,16 @@
     <link rel="stylesheet" href="/basket.css">
     <script defer src="/basket.js?v=3" data-csrf="<?= h(csrfToken()) ?>"></script>
 <?php endif; ?>
+<?php if (in_array($currentUser['role'], ['admin','waiter'], true)): ?>
+<link rel="stylesheet" href="/staff.css">
+<?php endif; ?>
 </head>
-<body>
+<body class="role-<?= h($currentUser['role']) ?>">
 <?php if ($currentUser['role'] === 'client'): ?>
     <?php $activePage = $section; require __DIR__ . '/obiimy.php'; ?>
 <?php else: ?>
 <header class="site-header">
-    <div class="brand"><a href="/">Ресторан</a><span>Облік ресторану</span></div>
+    <div class="brand"><a href="/">Обійми</a></div>
     <?php
 $roleLabels = [
     'admin' => 'Адміністратор',
@@ -107,6 +110,9 @@ $roleLabels = [
     <?php if ($mode === 'error'): ?>
         <p class="notice error" role="alert"><?= h($message) ?></p>
     <?php elseif ($mode === 'list'): ?>
+        <?php if ($section === 'orders' && in_array($currentUser['role'], ['admin','waiter'], true) && canAccess($currentUser['role'], $section, 'list')): ?>
+            <?php require __DIR__.'/staff-orders.php'; ?>
+        <?php else: ?>
         <section class="panel" aria-label="Записи">
             <div class="table-toolbar">
                 <strong>Записів: <?= h($total) ?></strong>
@@ -179,6 +185,7 @@ $showActions =
                 </nav>
             <?php endif; ?>
         </section>
+        <?php endif; ?>
     <?php elseif ($mode === 'confirm'): ?>
         <form class="panel card" method="post" action="<?= h(url($section, ['action' => 'delete', 'id' => $id])) ?>">
             <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
