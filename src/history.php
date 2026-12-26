@@ -7,7 +7,7 @@ $stmt=query("SELECT o.order_id, o.order_status, c.details, UNIX_TIMESTAMP(c.crea
  r.ready_at, l.item_id,l.title,l.qty,l.price,i.prep_minutes
  FROM `order` o
  LEFT JOIN obi_checkout c ON c.order_id=o.order_id AND c.client_id=o.user_id
- LEFT JOIN obi_ready r ON r.order_id=c.order_id
+ LEFT JOIN obi_ready r ON r.order_id=o.order_id
  LEFT JOIN obi_line l ON l.order_id=c.order_id
  LEFT JOIN obi_item i ON i.id=l.item_id
  WHERE o.user_id=:uid ORDER BY o.order_id DESC,l.item_id",['uid'=>$uid]);
@@ -69,7 +69,7 @@ $date=(new DateTimeImmutable('@'.$row['stamp']))->setTimezone(new DateTimeZone('
 <?php if(isset($states[$status])): ?>
 <ol class="track" aria-label="Стан замовлення">
 <?php $passed=true; foreach($states as $code=>$caption):
-if(!$row['stamp'] && $code==='ready') continue; ?>
+ ?>
 <li class="<?= $passed?'on':'' ?>" <?= $status===$code?'aria-current="step"':'' ?>><?= $caption ?></li>
 <?php if($status===$code) $passed=false; endforeach; ?></ol>
 <?php endif; ?>

@@ -15,8 +15,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $pdo->beginTransaction();
     try {
         $row=query("SELECT o.order_status,r.ready_at FROM `order` o
-            JOIN obi_checkout c USING(order_id) LEFT JOIN obi_ready r USING(order_id)
-            WHERE o.order_id=:id FOR UPDATE OF o",['id'=>$id])->fetch();
+            LEFT JOIN obi_ready r USING(order_id)
+            WHERE o.order_id=:id AND (
+              EXISTS(SELECT 1 FROM obi_line l WHERE l.order_id=o.order_id)
+              OR (NOT EXISTS(SELECT 1 FROM obi_checkout c WHERE c.order_id=o.order_id)
+                  AND EXISTS(SELECT 1 FROM order_item oi WHERE oi.order_id=o.order_id))
+            ) FOR UPDATE OF o",['id'=>$id])->fetch();
         if($row && kitchenState($row)===($_POST['from']??'')){
             switch(kitchenState($row)){
                 case 'new':
@@ -43,15 +47,25 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 $columns=['new'=>'Нові','preparing'=>'Готуються','ready'=>'Готові'];
 $groups=array_fill_keys(array_keys($columns),[]);
 $rows=query("SELECT o.order_id,o.order_status,r.ready_at,UNIX_TIMESTAMP(c.created_at) AS stamp,
- c.details,l.title,l.qty FROM `order` o JOIN obi_checkout c USING(order_id)
- JOIN obi_line l USING(order_id) LEFT JOIN obi_ready r USING(order_id)
- WHERE o.order_status IN ('new','preparing') ORDER BY c.created_at,o.order_id,l.item_id");
+ c.details,COALESCE(l.title,legacy.title) AS title,COALESCE(l.qty,legacy.qty) AS qty
+ FROM `order` o LEFT JOIN obi_checkout c USING(order_id)
+ LEFT JOIN obi_ready r USING(order_id)
+ LEFT JOIN obi_line l ON l.order_id=c.order_id
+ LEFT JOIN (
+   SELECT oi.order_id, COALESCE(f.name,d.name) AS title, COUNT(*) AS qty,
+          MIN(oi.order_item_id) AS seq
+   FROM order_item oi LEFT JOIN food f ON f.food_id=oi.food_id
+   LEFT JOIN drink d ON d.drink_id=oi.drink_id
+   GROUP BY oi.order_id,oi.food_id,oi.drink_id,f.name,d.name
+ ) legacy ON legacy.order_id=o.order_id AND c.order_id IS NULL
+ WHERE o.order_status IN ('new','preparing')
+ ORDER BY c.created_at IS NULL,c.created_at,o.order_id,l.item_id,legacy.seq");
 foreach($rows as $row){
     $state=kitchenState($row);
     $id=(int)$row['order_id'];
-    $groups[$state][$id]??=['meta'=>json_decode($row['details'],true)?:[],
+    $groups[$state][$id]??=['meta'=>json_decode($row['details']??'{}',true)?:[],
         'stamp'=>(int)$row['stamp'],'lines'=>[]];
-    $groups[$state][$id]['lines'][]=$row;
+    if($row['title']!==null) $groups[$state][$id]['lines'][]=$row;
 }
 $zone=new DateTimeZone('Europe/Kyiv');
 $token=csrfToken();
@@ -76,14 +90,18 @@ $meta=$order['meta'];
 $at=(new DateTimeImmutable('@'.$order['stamp']))->setTimezone($zone);
 ?>
 <article>
-<div class="row"><h3>№ <?= $id ?></h3><strong><?= h($meta['Спосіб']??'') ?></strong></div>
+<div class="row"><h3>№ <?= $id ?></h3><strong><?= h($meta['Спосіб']??'Без кошика') ?></strong></div>
 <?php if(isset($meta['Стіл'])): ?>
 <p>Стіл № <?= (int)$meta['Стіл'] ?> · Гостей <?= (int)($meta['Гостей']??0) ?></p>
 <?php elseif(isset($meta['Час отримання'])): ?>
 <p>Забрати о <?= h($meta['Час отримання']) ?></p>
 <?php endif; ?>
+<?php if($order['stamp']): ?>
 <div class="row timing"><time datetime="<?= $at->format('c') ?>">Прийнято <?= $at->format('d.m · H:i') ?></time>
 <span>Очікування <b data-start="<?= $order['stamp'] ?>">—</b></span></div>
+<?php else: ?><p class="timing">Час приймання не вказано</p><?php endif; ?>
+<?php if(!$order['lines']): ?><p>Додайте позиції в кабінеті, щоб почати роботу.</p>
+<?php else: ?>
 <ul><?php foreach($order['lines'] as $line): ?>
 <li><?= h($line['title']) ?><b>× <?= (int)$line['qty'] ?></b></li>
 <?php endforeach; ?></ul>
@@ -92,6 +110,6 @@ $at=(new DateTimeImmutable('@'.$order['stamp']))->setTimezone($zone);
 <input type="hidden" name="id" value="<?= $id ?>">
 <input type="hidden" name="from" value="<?= $state ?>">
 <button id="move-<?= $id ?>-<?= $state ?>"><?= $steps[$state][1] ?></button>
-</form></article>
+</form><?php endif; ?></article>
 <?php endforeach; ?></section>
 <?php endforeach; ?></div></main></body></html>
