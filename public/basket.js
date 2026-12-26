@@ -151,6 +151,55 @@
     };
   }
   open.onclick=cart;
+  const tickets = document.getElementById('tickets');
+  let repeating = false;
+  tickets?.addEventListener('click', async event => {
+    const button = event.target.closest('.repeat-order');
+    if (!button || repeating || dialog.open) return;
+    const order = button.closest('[data-order]').dataset.order;
+    repeating = true;
+    button.disabled = true;
+    try {
+      const response = await fetch('/repeat.php', {
+        method:'POST',
+        body:new URLSearchParams({order,csrf:document.querySelector('script[data-csrf]').dataset.csrf}),
+        signal:AbortSignal.timeout(12000)
+      });
+      if (!response.ok) throw Error();
+      const {items:lines,notes} = await response.json();
+      if (dialog.open) return;
+      if (!lines.length) {
+        alert(['Зараз немає доступних позицій.',...notes].join('\n'));
+        return;
+      }
+      const next = items.map(i=>({...i}));
+      for (const line of lines) {
+        const same = next.find(i=>i.id===line.id);
+        if (same) {
+          if (same.price!==line.price) notes.push(line.name+' — ціну оновлено для всіх порцій.');
+          Object.assign(same,line,{qty:same.qty+line.qty});
+        } else next.push(line);
+      }
+      if (next.length>191 || next.some(i=>i.qty>99)) {
+        alert('Кошик не змінено. Ліміт — 99 порцій однієї позиції та 191 різна позиція.');
+        return;
+      }
+      if (items.length || notes.length) {
+        const sum = money(next.reduce((n,i)=>n+i.price*i.qty,0));
+        const prompt = [items.length?'У кошику вже є позиції. Кількість однакових страв додасться.':'',
+          ...notes,'Додати доступні позиції із замовлення № '+order+'? Разом у кошику: '+sum];
+        if (!confirm(prompt.filter(Boolean).join('\n'))) return;
+      }
+      items=next;
+      update();
+      cart();
+    } catch {
+      alert('Не вдалося повторити замовлення. Перевірте кошик і оновіть сторінку.');
+    } finally {
+      button.disabled=false;
+      repeating=false;
+    }
+  });
   for(const b of document.querySelectorAll('.basket-add')) b.onclick=()=>{
     const id=b.dataset.id;
     const current=items.find(i=>i.id===id);

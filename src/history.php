@@ -34,7 +34,7 @@ $activePage='orders';
 <link rel="stylesheet" href="/basket.css">
 <link rel="stylesheet" href="/history.css">
 <script defer src="/obiimy.js?v=room1"></script>
-<script defer src="/basket.js?v=3" data-csrf="<?= h(csrfToken()) ?>"></script>
+<script defer src="/basket.js?v=repeat1" data-csrf="<?= h(csrfToken()) ?>"></script>
 <script defer src="/history.js"></script>
 </head><body data-room="day">
 <?php require __DIR__.'/obiimy.php'; ?>
@@ -83,6 +83,9 @@ $date=(new DateTimeImmutable('@'.$row['stamp']))->setTimezone(new DateTimeZone('
 </div>
 <?php endforeach; ?></div>
 <div class="bill">
+<?php if($status==="completed"): ?>
+<button type="button" class="repeat-order" style="background:#ffdf91;color:#05392e;border:1px solid #dbb85b;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer">↻ Повторити замовлення</button>
+<?php endif; ?>
 <?php if(in_array($status,['new','preparing'],true)): ?>
 <span>◷ Приготування · орієнтовно <?= $order['minutes'] ?> хв</span>
 <?php endif; ?>
