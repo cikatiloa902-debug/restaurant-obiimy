@@ -1,1 +1,25 @@
-article a.obi-rating{display:block;grid-column:1/-1;color:#74500f;font:600 14px/1.6 system-ui;text-decoration:underline;text-underline-offset:3px}
+article a.obi-rating,#guest #saved-list article a.obi-rating{
+  display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;grid-column:1/-1;
+  color:#68440d;background:none;border:0;padding:3px 0;min-height:0;height:auto;
+  font:600 13px/1.5 system-ui;text-decoration:none;box-shadow:none
+}
+article a.obi-rating:hover,#guest #saved-list article a.obi-rating:hover{text-decoration:underline}
+article a.obi-rating>i{display:inline-flex;font:normal 17px/1.2 Arial;color:#a96a07}
+article a.obi-rating i i{font:inherit}
+article a.obi-rating i.fill-0{color:#cbc1a9}
+@supports (background-clip:text){
+  article a.obi-rating i i{
+    background:linear-gradient(90deg,#ae6b03 var(--part,100%),#cbc1a9 var(--part,100%));
+    background-clip:text;color:transparent
+  }
+}
+.obi-rating .fill-0{--part:00%}
+.obi-rating .fill-1{--part:10%}
+.obi-rating .fill-2{--part:20%}
+.obi-rating .fill-3{--part:30%}
+.obi-rating .fill-4{--part:40%}
+.obi-rating .fill-5{--part:50%}
+.obi-rating .fill-6{--part:60%}
+.obi-rating .fill-7{--part:70%}
+.obi-rating .fill-8{--part:80%}
+.obi-rating .fill-9{--part:90%}

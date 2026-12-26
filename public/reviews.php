@@ -65,12 +65,12 @@ if(!$admin){
 <?php if($notice): ?><p role="status"><?=h($notice)?></p><?php endif; ?>
 <?php if(!$admin && !$mine): ?><p>Залишити відгук можна після оплати позиції з меню.</p><?php endif; ?>
 <?php foreach($mine as $m): ?>
-<article><h2><?=h($m['title'])?></h2>
-<?php if($m['state']): ?><b><?=h($states[$m['state']])?></b> · Після редагування потрібна повторна перевірка.<?php endif; ?>
+<article><h2><?= $item>0?'Ваш відгук':h($m['title'])?></h2>
+<?php if($m['state']): ?><b class="badge <?=h($m['state'])?>"><?=h($states[$m['state']])?></b> · Після редагування потрібна повторна перевірка.<?php endif; ?>
 <form method="post">
 <input type="hidden" name="csrf" value="<?=h(csrfToken())?>"><input type="hidden" name="item" value="<?=(int)$m['id']?>">
 <fieldset><legend>Ваша оцінка</legend>
-<?php for($n=1;$n<=5;$n++): ?><label><input type="radio" required name="stars" value="<?=$n?>" <?= $n==($m['stars']??0)?'checked':'' ?>><span><?=$n?> ★</span></label> <?php endfor; ?>
+<?php for($n=1;$n<=5;$n++): ?><label><input type="radio" required aria-label="<?=$n?> з 5" name="stars" value="<?=$n?>" <?= $n==($m['stars']??0)?'checked':'' ?>><span aria-hidden="true">★</span></label> <?php endfor; ?>
 </fieldset>
 <label>Ваш відгук<textarea required maxlength="1000" rows="3" name="body"><?=h($m['body']??'')?></textarea></label>
 <button><?= $m['state']?'Оновити відгук':'Надіслати на перевірку' ?></button></form></article>
@@ -78,7 +78,7 @@ if(!$admin){
 <?php if(!$admin && $item>0): ?><h2>Відгуки гостей · <?=count($rows)?></h2><?php endif; ?>
 <?php if($admin && !$rows): ?><p>Відгуків поки немає.</p><?php endif; ?>
 <?php foreach($rows as $r): ?><article>
-<?php if($admin): ?><h2><?=h($r['title'])?></h2><b><?=h($states[$r['state']])?> · Гість № <?=(int)$r['client_id']?></b><br><?php endif; ?>
+<?php if($admin): ?><h2><?=h($r['title'])?></h2><b class="badge <?=h($r['state'])?>"><?=h($states[$r['state']])?> · Гість № <?=(int)$r['client_id']?></b><br><?php endif; ?>
 <strong><?=str_repeat('★',(int)$r['stars'])?> · <?=(int)$r['stars']?>/5</strong><p><?=h($r['body'])?></p>
 <?php if($admin): ?><form method="post">
 <input type="hidden" name="csrf" value="<?=h(csrfToken())?>">
