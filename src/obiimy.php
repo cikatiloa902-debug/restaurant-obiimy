@@ -14,6 +14,7 @@ $links = [
                 <a href="<?= h($href) ?>" <?= $activePage === $page ? 'aria-current="page"' : '' ?>><?= h($label) ?></a>
             <?php endforeach; ?>
         </nav>
+        <?php require __DIR__."/bell.php"; ?>
         <strong><?= h($currentUser['first_name']) ?></strong>
         <?php if (!empty($catalog)): ?>
             <button type="button" id="basket-open" data-key="<?= $_SESSION["basket_nonce"] ??= bin2hex(random_bytes(12)) ?>">Кошик · 0</button>
