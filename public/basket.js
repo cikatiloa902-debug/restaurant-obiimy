@@ -17,6 +17,7 @@
     'Доставка':['Ім’я','Телефон','Вулиця','Будинок','Квартира','Коментар кур’єру']
   };
   const values = {};
+  let lastToken, lastSignature;
   function el(parent,tag,text,click) {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -105,8 +106,47 @@
       modes[m].forEach((label,j)=>{if(inputs[j].value) el(dialog,'p',label+': '+inputs[j].value);});
       for(const i of items) el(dialog,'p',i.name+' × '+i.qty+' — '+money(i.price*i.qty));
       el(dialog,'h3','Сума за страви й напої · '+total());
-      if(m==='Доставка') el(dialog,'p','Вартість доставки ще не враховано.');
-      el(dialog,'strong','Чернетка. Замовлення ще не надіслано до ресторану.');
+      if(m==='Доставка') el(dialog,'p','Доставка кур’єром ресторану. Вартість доставки не включено. Оплата при отриманні.');
+      const message=el(dialog,'p','');
+      message.setAttribute('role','status');
+      const payload={
+        mode:m,fields:JSON.stringify(inputs.map(x=>x.value.trim())),
+        items:JSON.stringify(items.map(({id,qty,price})=>({id,qty,price})))
+      };
+      const signature=JSON.stringify(payload);
+      if(lastSignature!==signature){
+        lastToken=crypto.randomUUID();
+        lastSignature=signature;
+      }
+      const submit=el(dialog,'button','Підтвердити замовлення',async()=>{
+        const controls=[...dialog.querySelectorAll('button')];
+        controls.forEach(x=>x.disabled=true);
+        dialog.oncancel=e=>e.preventDefault();
+        message.textContent='Надсилаємо…';
+        try {
+          const res=await fetch('/checkout.php',{
+            method:'POST',
+            body:new URLSearchParams({...payload,request:lastToken,csrf:document.querySelector('script[data-csrf]').dataset.csrf}),
+            signal:AbortSignal.timeout(20000)
+          });
+          const result=await res.json();
+          if(!res.ok){message.textContent=String(result);return;}
+          if(!Number.isSafeInteger(result)||result<1) throw Error();
+          items=[];
+          lastSignature='';
+          Object.keys(values).forEach(k=>delete values[k]);
+          update();
+          page('Замовлення № '+result);
+          el(dialog,'p','Замовлення прийнято. Статус — Нове.');
+          el(dialog,'button','Мої замовлення',()=>location.assign('/account.php?tab=orders')).className='primary';
+        } catch {
+          message.textContent='Не вдалося отримати відповідь. Перевірте «Мої замовлення» перед повторною спробою.';
+        } finally {
+          controls.forEach(x=>x.disabled=false);
+          dialog.oncancel=null;
+        }
+      });
+      submit.className='primary';
       el(dialog,'button','До кошика',cart).className='primary';
     };
   }

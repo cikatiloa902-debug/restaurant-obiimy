@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/room.css?v=2">
     <script defer src="/catalog.js?v=2"></script>
     <link rel="stylesheet" href="/basket.css">
-    <script defer src="/basket.js"></script>
+    <script defer src="/basket.js?v=3" data-csrf="<?= h(csrfToken()) ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -141,7 +141,7 @@ $showActions =
                     <?php foreach ($rows as $row): ?>
                         <?php $rowId = $row[$entity['pk']]; ?>
                         <tr<?= ($row['order_status'] ?? '') === 'cancelled' ? ' class="cancelled-row"' : '' ?>>
-                            <th scope="row"><?= h($rowId) ?></th>
+                            <th scope="row"><?= h($rowId) ?><?php if ($section==="orders") { require_once __DIR__."/receipt.php"; obiReceipt((int)$rowId,$currentUser); } ?></th>
                             <?php foreach ($entity['columns'] as $key => $label): ?>
                                 <?php if ($key === 'order_status'): ?>
                                     <td><span class="badge" data-state="<?= h($row[$key]) ?>"><?= h($entity['fields'][$key][3][$row[$key]] ?? 'Невідомий статус') ?></span></td>

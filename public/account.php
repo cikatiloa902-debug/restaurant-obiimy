@@ -198,6 +198,7 @@ $rows = $isOrders
 
                                 <td>
                                     <?= (int)$row['order_id'] ?>
+                                    <?php require_once __DIR__."/../src/receipt.php"; obiReceipt((int)$row["order_id"],$currentUser); ?>
                                 </td>
 
                                 <td>
