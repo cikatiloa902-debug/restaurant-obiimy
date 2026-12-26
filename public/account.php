@@ -34,6 +34,11 @@ if (!in_array($tab, ['orders', 'reservations'], true)) {
     exit('Сторінку не знайдено.');
 }
 
+if ($tab === "reservations") {
+    require __DIR__ . "/../src/hall.php";
+    exit;
+}
+
 $isOrders = $tab === 'orders';
 if ($isOrders) {
     require __DIR__ . "/../src/history.php";

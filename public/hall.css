@@ -1,0 +1,78 @@
+.obi .ohall{display:none}
+.hall{width:94%;max-width:1480px;margin:32px auto;color:#042e24;font:16px/1.45 system-ui}
+.hall h1,.hall h2{font:bold clamp(28px,3vw,46px) Georgia;margin:20px 0}
+.hall h2{font-size:28px}
+.hall .layout{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(285px,1fr);gap:26px;align-items:start}
+.hall .filters,.hall .legend{display:flex;align-items:end;gap:14px;flex-wrap:wrap;justify-content:center;margin:0 0 18px}
+.hall label{flex:1;font-weight:600}
+.hall input,.hall select,.hall button{box-sizing:border-box;width:100%;display:block;border:1px solid #cdb17a;padding:9px 14px;border-radius:10px;font:inherit;background:#fffaf0;color:inherit;min-height:48px}
+.hall input[type=hidden]{display:none}
+.hall button{background:#063e30;color:white;cursor:pointer;font-weight:bold;width:auto}
+.hall .plan{position:relative;background:url(/hall.jpg) center/100% 100%;aspect-ratio:1104/575;border-radius:18px;overflow:hidden}
+.hall .plan a{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);width:max(7%,29px);aspect-ratio:1;border:2px solid #ffdb83;border-radius:50%;background:#023a2c;color:white;text-decoration:none;font:bold clamp(15px,1.6vw,25px) Georgia;box-shadow:0 2px 8px #0008}
+.hall .plan .busy,.hall .plan .small{background:#555;border-color:#ccc}
+.hall .small{text-decoration:line-through!important}
+.hall .plan .chosen,.hall .plan a[href]:hover,.hall .plan a:focus-visible{background:#ffcf66;color:#112c21;box-shadow:0 0 15px 4px #ffbd38}
+.hall .legend{margin:16px auto;font-size:14px}
+.hall aside{background:#032e24;color:#fff4de;padding:22px;border-radius:18px;border:1px solid #d6ae56}
+.hall aside img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:12px}
+.hall aside button{background:linear-gradient(#ffe8a0,#f1b741);color:#042e24;width:100%}
+.hall button:disabled{opacity:.6;cursor:default}
+.hall .record{border-top:1px solid #ddc79c;padding:16px 0;margin:0}
+.hall [role=alert]{color:#982b20}
+@media(max-width:900px){.hall .layout{grid-template-columns:100%;gap:6px}.hall aside img{display:none}.hall .filters{gap:6px}.hall .filters button{flex:1}.hall .plan{aspect-ratio:1.55}}
+.hall .plan a{width:max(5.5%,30px);font-size:clamp(14px,1.25vw,22px)}
+.hall .plan a.chosen{outline:3px solid #fff1b4}
+.hall [role=status],.hall [role=alert]{padding:15px 20px;border-radius:12px;background:#dcf5e6;color:#075238;border-left:5px solid #16895f}
+.hall [role=alert]{background:#ffe5df;color:#912f23;border-color:#bb493b}
+.hall .visit{display:grid;grid-template-columns:clamp(180px,20vw,280px) 1fr;overflow:hidden;background:#fffef8;border:1px solid #dbc590;border-radius:18px;margin:16px 0;box-shadow:0 6px 18px #183e2a0a}
+.visit>img{width:100%;height:100%;min-height:190px;max-height:310px;object-fit:cover}
+.visit>div,.visit #menu{padding:22px}
+.hall .visit h3{font:bold 24px Georgia;margin:12px 0}
+.hall .tag{display:inline-block;border-radius:20px;margin:3px 10px;padding:5px 13px;font-size:14px;font-weight:bold;background:#daf4e4;color:#09583d}
+.hall .pending{background:#e0efff;color:#145095}
+.hall .cancelled{background:#ffe3df;color:#98262a}
+.hall .done{background:#f1e6ff;color:#65389d}
+.hall .seated{background:#ffebcc;color:#874311}
+.hall a{color:#064033}
+.hall .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.hall .actions a,.hall .actions button{border:1px solid #125039;border-radius:9px;padding:10px 14px;text-decoration:none;font-weight:600;font-size:15px;min-height:0;cursor:pointer}
+.hall .actions a:hover{background:#e7f2eb}
+.hall button.cancel{background:transparent;color:#97251c;border-color:#c99084}
+.hall #menu{grid-column:1/-1;border-top:1px solid #d9bc7f;scroll-margin:12px}
+.hall .dishes{max-height:45vh;overflow:auto}
+.hall .dishes label:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:6px;border-bottom:1px solid #eadfca}
+.hall .dishes input[type=number]{width:85px}
+.hall output{font-weight:bold}
+@media(max-width:720px){.hall .visit{display:block}.visit>img{height:190px}.visit>div,.visit #menu{padding:14px}.hall .tag{margin-left:0}}
+.hall [hidden]{display:none!important}
+.hall .plan .busy{background:#a32738;border-color:#ffd2c8}
+.hall .plan .small{background:#eeeae1;color:#544e48;border-color:white}
+.desk .cup{display:inline-block;vertical-align:middle;width:46px;height:48px;margin-right:8px;background:url(/obiimy-original.png) 4.3% 33% / 153.6px 102.4px no-repeat;mix-blend-mode:lighten}
+.desk .obar{max-width:1480px;margin:auto;padding:12px 3%}
+#stats,#lookup,.menu-tools,.trays,.hall .dishes{display:grid;gap:14px;margin:18px 0}
+#stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#stats button{text-align:left;background:#fffefa;color:#083c30;padding:16px 20px}
+#stats b{display:block;font:700 30px Georgia}
+#stats button[aria-pressed=true],#chosen[aria-pressed=true]{background:#ffdc85;color:#04342a}
+#lookup{grid-template-columns:2fr 1fr 1.4fr auto;align-items:end}
+.hall .visit>div{min-width:0}
+.visit>img{max-height:none}
+.countdown{font-variant-numeric:tabular-nums;color:#11614e;font-weight:600;margin:6px 0}
+.hall .late{border-left:6px solid #b7332e}
+.late .countdown{color:#a32020}
+.preorder{border-top:1px solid #dfd7be;margin-top:14px;padding-top:12px}
+.trays{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr));margin:10px 0}
+.trays>div,.choice{display:flex;flex-direction:column;gap:5px}
+.trays img,.choice img{width:100%;aspect-ratio:1.75;object-fit:cover;border-radius:11px;background:#ebeadb}
+.trays small{margin-top:auto;color:#495e57}
+.total{text-align:right;font:bold 25px Georgia}
+.menu-tools{grid-template-columns:2fr 1fr auto}
+.hall .dishes{grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));padding:4px 10px 4px 2px;max-height:52vh}
+.choice{border:1px solid #e0d7bc;border-radius:14px;padding:10px}
+.choice.picked{border-color:#14705b;background:#eff8ee}
+.choice span{margin-top:auto}
+.stepper{display:flex;align-items:center;justify-content:center;gap:5px}
+.hall .stepper button{width:42px;padding:0;font-size:23px;min-height:42px}
+.hall .stepper input[type=number]{width:68px;text-align:center;padding:4px;min-height:42px}
+@media(max-width:850px){#stats,#lookup,.menu-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-tools input{grid-column:1/-1}.hall #lookup input,.menu-tools select{min-width:0;padding:6px}.hall .visit>img{max-height:320px}#stats button{padding:10px;font-size:14px}}
