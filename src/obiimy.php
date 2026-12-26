@@ -15,7 +15,7 @@ $links = [
             <?php endforeach; ?>
         </nav>
         <?php require __DIR__."/bell.php"; ?>
-        <strong><?= h($currentUser['first_name']) ?></strong>
+        <?php if (($currentUser["role"]??"")==="client"): ?><a href="/profile.php" title="Мій профіль"><strong><?= h($currentUser["first_name"]) ?></strong></a><?php else: ?><strong><?= h($currentUser["first_name"]) ?></strong><?php endif; ?>
         <?php if (!empty($catalog)): ?>
             <button type="button" id="basket-open" data-key="<?= $_SESSION["basket_nonce"] ??= bin2hex(random_bytes(12)) ?>">Кошик · 0</button>
         <?php endif; ?>
