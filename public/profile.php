@@ -64,7 +64,7 @@ $activePage=$onlySaved?'favorites':'profile';
 $catalog=true;
 ?>
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/loyalty.css"><title><?=$onlySaved?"Обране":"Мій профіль"?> · Обійми</title>
+<link rel="stylesheet" href="/loyalty.css?v=2"><title><?=$onlySaved?"Обране":"Мій профіль"?> · Обійми</title>
 <link rel="stylesheet" href="/obiimy.css"><link rel="stylesheet" href="/profile.css">
 <link rel="stylesheet" href="/basket.css">
 <script defer src="/basket.js?v=3" data-csrf="<?=h(csrfToken())?>"></script>
@@ -86,9 +86,22 @@ $catalog=true;
 <?php guestProgress($level); ?></div></section>
 <details><summary>Рівні лояльності</summary>
 <p>Рівень залежить від суми всіх оплат без списаних бонусів. Нова ставка діє з наступної оплати.</p>
-<?php foreach(GUEST_LEVELS as [$floor,$tierName,$percent]): ?>
-<p><?= $tierName ?> · від <?= guestMoney($floor) ?> · кешбек <?= $percent ?>%</p>
-<?php endforeach; ?></details>
+<div class="club-grid">
+<?php foreach(GUEST_LEVELS as [$floor,$tierName,$percent]):
+    $active=$level['name']===$tierName; ?>
+<div class="club-card <?= $tierName ?>" <?= $active?'aria-current="true"':'' ?>>
+<div class="club-title">
+<svg aria-hidden="true" width="28" height="34" viewBox="0 0 28 34" fill="currentColor">
+<path d="M7 19 3 33l6-3 4 4 1-14 1 14 4-4 6 3-4-14Z"/>
+<circle cx="14" cy="12" r="11" stroke="white"/>
+<path fill="white" d="m14 5 2 5 5 .4-4 3.4 1.4 5-4.4-3-4.4 3 1.4-5-4-3.4 5-.4Z"/>
+</svg><?= $tierName ?></div>
+<div class="club-rate"><?= $percent ?>% <small>кешбек</small></div>
+від <?= guestMoney($floor) ?>
+<?php if($active): ?><div class="club-current">✓ Ваш рівень</div><?php endif; ?>
+</div>
+<?php endforeach; ?>
+</div></details>
 <nav><a href="/account.php?tab=orders">Мої замовлення</a><a href="/account.php?tab=reservations#visits">Мої бронювання</a><a href="/pay.php">Мої чеки та бонуси →</a></nav>
 <div class="metrics">
 <?php foreach(['Оплачених замовлень'=>$stats['orders_n'],'Сплачено'=>guestMoney($stats['total']),'Середній чек'=>guestMoney($stats['total']/max(1,$stats['payments'])),'Нараховано'=>guestMoney($stats['earned']),'Списано'=>guestMoney($stats['spent'])] as $label=>$value): ?>

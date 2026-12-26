@@ -6,3 +6,16 @@
 .tier b{display:inline-block;background:#fff3cc;color:#133c32;padding:3px 12px;border-radius:30px;letter-spacing:.04em}
 .tier-progress{font-size:14px;margin-top:12px}
 .tier-progress progress{display:block;width:100%;max-width:390px;height:12px;accent-color:#ffdb86;margin-bottom:4px}
+.club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px;margin:18px 0 5px}
+.club-grid .Bronze,#pending .Bronze{--ink:#743b20;--wash:#f9e6d7}
+.club-grid .Silver,#pending .Silver{--ink:#294b62;--wash:#e2edf5}
+.club-grid .Gold,#pending .Gold{--ink:#704906;--wash:#fff0be}
+.club-grid .Platinum,#pending .Platinum{--ink:#493969;--wash:#ece6fa}
+.club-card{border:1px solid var(--wash);border-radius:16px;padding:18px;color:var(--ink);background:linear-gradient(135deg,var(--wash),#fffdfa);font-size:14px}
+.club-card[aria-current]{outline:2px solid var(--ink);outline-offset:2px}
+.club-title{display:flex;gap:9px;align-items:center;font:bold 22px Georgia,serif}
+.club-rate{font:bold 30px Georgia,serif;margin:14px 0 4px}
+.club-rate small{font:15px system-ui}
+.club-current,#pending .club-label{display:inline-block;border-radius:24px;padding:5px 12px;font:bold 14px/1.4 system-ui}
+.club-current{display:block;width:fit-content;margin-top:14px;color:white;background:var(--ink)}
+#pending .club-label{color:var(--ink);background:var(--wash)}

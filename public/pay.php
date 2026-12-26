@@ -91,7 +91,7 @@ function dishPhoto($line,$photos){
 }
 ?>
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/loyalty.css"><title>Обійми · Оплати</title><link rel="stylesheet" href="/pay.css?v=2"><script defer src="/pay.js?v=2"></script>
+<link rel="stylesheet" href="/loyalty.css?v=2"><title>Обійми · Оплати</title><link rel="stylesheet" href="/pay.css?v=2"><script defer src="/pay.js?v=2"></script>
 <header><a href="<?= $staff?'/':'/account.php?tab=orders' ?>">← <?= $staff?'До кабінету':'Мої замовлення' ?></a><?php if($role==='admin'): ?><a href="/analytics.php">Аналітика · CSV</a><?php endif; ?><?php require __DIR__."/../src/bell.php"; ?><b>Обійми</b></header>
 <main><h1><?= $staff?'Каса':'Оплата та бонуси' ?></h1>
 <p>Навчальний режим · Кошти не списуються. Сума за меню без вартості доставки.</p>
@@ -128,7 +128,7 @@ $id=(int)$p['order_id'];$lines=billLines($id);$sum=billSum($lines);$max=min((int
 <article><h3>Замовлення № <?= $id ?> · <?= billMoney($sum) ?></h3>
 <?php foreach($lines as $l): ?><div class="line"><?php dishPhoto($l,$photos) ?><span><?= h($l['title']) ?> × <?= (int)$l['qty'] ?></span><em><?= billMoney($l['qty']*$l['cents']) ?></em></div><?php endforeach; ?>
 <?php $tier=guestLevel(guestPaidCents((int)$p['client_id'])); ?>
-<p>Рівень гостя · <b><?= $tier['name'] ?></b> · Кешбек <?= $tier['rate'] ?>% від сплаченої суми</p>
+<p>Рівень гостя · <span class="club-label <?= $tier['name'] ?>"><?= $tier['name'] ?></span> · Кешбек <?= $tier['rate'] ?>% від сплаченої суми</p>
 <form method="post" data-total="<?= $sum ?>" data-max="<?= $max ?>">
 <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>"><input type="hidden" name="order" value="<?= $id ?>">
 <input type="hidden" name="due" value="<?= $sum ?>">
