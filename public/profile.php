@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/../src/loyalty.php';
 require_once __DIR__.'/../src/db.php';
 require_once __DIR__.'/../src/helpers.php';
 require_once __DIR__.'/../src/auth.php';
@@ -63,7 +64,7 @@ $activePage=$onlySaved?'favorites':'profile';
 $catalog=true;
 ?>
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?=$onlySaved?"Обране":"Мій профіль"?> · Обійми</title>
+<link rel="stylesheet" href="/loyalty.css"><title><?=$onlySaved?"Обране":"Мій профіль"?> · Обійми</title>
 <link rel="stylesheet" href="/obiimy.css"><link rel="stylesheet" href="/profile.css">
 <link rel="stylesheet" href="/basket.css">
 <script defer src="/basket.js?v=3" data-csrf="<?=h(csrfToken())?>"></script>
@@ -76,11 +77,18 @@ $catalog=true;
 <h1>Мій профіль</h1>
 <?php if($notice): ?><p role="status"><?=h($notice)?></p><?php endif; ?>
 <?php if($error): ?><p role="alert"><?=h($error)?></p><?php endif; ?>
-<section class="pass">
+<?php $level=guestLevel((int)$stats['total']); ?>
+<section class="pass tier <?= $level['name'] ?>">
 <div><small>ОБІЙМИ　 /　 КАРТКА ГОСТЯ</small>
 <h2><?=h($currentUser['first_name'].' '.$currentUser['last_name'])?></h2><?=h($currentUser['email'])?></div>
 <div>Бонусний баланс<strong><?=guestMoney((int)$wallet)?></strong>
-Кешбек 5% · Бонусами можна покрити до 30% рахунку</div></section>
+<b><?= $level['name'] ?></b> · Кешбек <?= $level['rate'] ?>% · Бонусами можна покрити до 30% рахунку
+<?php guestProgress($level); ?></div></section>
+<details><summary>Рівні лояльності</summary>
+<p>Рівень залежить від суми всіх оплат без списаних бонусів. Нова ставка діє з наступної оплати.</p>
+<?php foreach(GUEST_LEVELS as [$floor,$tierName,$percent]): ?>
+<p><?= $tierName ?> · від <?= guestMoney($floor) ?> · кешбек <?= $percent ?>%</p>
+<?php endforeach; ?></details>
 <nav><a href="/account.php?tab=orders">Мої замовлення</a><a href="/account.php?tab=reservations#visits">Мої бронювання</a><a href="/pay.php">Мої чеки та бонуси →</a></nav>
 <div class="metrics">
 <?php foreach(['Оплачених замовлень'=>$stats['orders_n'],'Сплачено'=>guestMoney($stats['total']),'Середній чек'=>guestMoney($stats['total']/max(1,$stats['payments'])),'Нараховано'=>guestMoney($stats['earned']),'Списано'=>guestMoney($stats['spent'])] as $label=>$value): ?>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/../src/loyalty.php';
 require_once __DIR__.'/../src/db.php';
 require_once __DIR__.'/../src/helpers.php';
 require_once __DIR__.'/../src/auth.php';
@@ -36,7 +37,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $balance=(int)query('SELECT balance FROM obi_wallet WHERE client_id=:id FOR UPDATE',['id'=>$client])->fetchColumn();
         $spent=isset($_POST['use'])?min($balance,intdiv($total*3,10)):0;
         $due=$total-$spent;
-        $earned=intdiv($due+10,20);
+        $prior=guestPaidCents((int)$client);
+        $level=guestLevel($prior);
+        $earned=guestReward($due,$level);
+        $after=guestLevel($prior+$due);
         $method=$_POST['method']??'';
         if(!in_array($method,['card','cash'],true) || $due<=0 || (string)$due!==($_POST['due']??''))
             throw new DomainException('Перевірте оновлену суму та повторіть спробу.');
@@ -46,6 +50,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         query('INSERT INTO obi_bill(transaction_id,order_id,client_id,method,spent,earned,lines_json) VALUES(:t,:o,:c,:m,:s,:e,:l)',
             ['t'=>$tid,'o'=>$id,'c'=>$client,'m'=>$method,'s'=>$spent,'e'=>$earned,'l'=>json_encode($lines,JSON_THROW_ON_ERROR)]);
         query('UPDATE obi_wallet SET balance=balance+:delta WHERE client_id=:id',['delta'=>$earned-$spent,'id'=>$client]);
+        if($after['name']!==$level['name']){
+            query("INSERT INTO obi_inbox(client_id,topic,ref_id,event_code) VALUES(:id,'tier',:tid,:tier)",
+                ['id'=>$client,'tid'=>$tid,'tier'=>$after['name']]);
+        }
         $pdo->commit();
         header('Location: /pay.php#bill-'.$tid,true,303);
         exit;
@@ -56,7 +64,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     }
 }
 $args=$staff?[]:['uid'=>$uid];
-$pending=query("SELECT c.order_id,COALESCE(w.balance,0) AS balance FROM obi_checkout c
+$pending=query("SELECT c.order_id,c.client_id,COALESCE(w.balance,0) AS balance FROM obi_checkout c
  JOIN `order` o ON o.order_id=c.order_id AND o.user_id=c.client_id
  LEFT JOIN obi_wallet w ON w.client_id=c.client_id
  LEFT JOIN `transaction` t ON t.order_id=c.order_id
@@ -83,15 +91,16 @@ function dishPhoto($line,$photos){
 }
 ?>
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Обійми · Оплати</title><link rel="stylesheet" href="/pay.css?v=2"><script defer src="/pay.js?v=2"></script>
+<link rel="stylesheet" href="/loyalty.css"><title>Обійми · Оплати</title><link rel="stylesheet" href="/pay.css?v=2"><script defer src="/pay.js?v=2"></script>
 <header><a href="<?= $staff?'/':'/account.php?tab=orders' ?>">← <?= $staff?'До кабінету':'Мої замовлення' ?></a><?php if($role==='admin'): ?><a href="/analytics.php">Аналітика · CSV</a><?php endif; ?><?php require __DIR__."/../src/bell.php"; ?><b>Обійми</b></header>
 <main><h1><?= $staff?'Каса':'Оплата та бонуси' ?></h1>
 <p>Навчальний режим · Кошти не списуються. Сума за меню без вартості доставки.</p>
 <?php if($error): ?><p role="alert"><?= h($error) ?></p><?php endif; ?>
 <div id="summary" data-user="<?= $uid ?>" data-role="<?= h($role) ?>">
 <?php if(!$staff): ?>
-<section>ОБІЙМИ  /  Картка гостя · <?= h($currentUser["first_name"]) ?><br>Ваш бонусний рахунок<strong><?= billMoney((int)query('SELECT balance FROM obi_wallet WHERE client_id=:id',['id'=>$uid])->fetchColumn()) ?></strong>
-Кешбек 5% від сплаченої суми · Бонусами можна покрити до 30% рахунку.</section>
+<?php $level=guestLevel((int)array_sum(array_column($bills,'paid'))); ?>
+<section class="tier <?= $level['name'] ?>">ОБІЙМИ  /  Картка гостя · <?= h($currentUser["first_name"]) ?><br>Ваш бонусний рахунок<strong><?= billMoney((int)query('SELECT balance FROM obi_wallet WHERE client_id=:id',['id'=>$uid])->fetchColumn()) ?></strong>
+<b><?= $level['name'] ?></b> · Кешбек <?= $level['rate'] ?>% від сплаченої суми · Бонусами можна покрити до 30% рахунку.<?php guestProgress($level); ?></section>
 <?php elseif($role==='admin'): ?>
 <section>Надходження за сьогодні · Київ<strong><?= billMoney(array_sum(array_column(array_filter($bills,fn($b)=>$b['transaction_date']===$today),'paid'))) ?></strong>
 За весь час · <?= count($bills) ?> оплат · <?= billMoney(array_sum(array_column($bills,'paid'))) ?> · Використано бонусів <?= billMoney(array_sum(array_column($bills,'spent'))) ?></section>
@@ -118,6 +127,8 @@ function dishPhoto($line,$photos){
 $id=(int)$p['order_id'];$lines=billLines($id);$sum=billSum($lines);$max=min((int)$p['balance'],intdiv($sum*3,10)); ?>
 <article><h3>Замовлення № <?= $id ?> · <?= billMoney($sum) ?></h3>
 <?php foreach($lines as $l): ?><div class="line"><?php dishPhoto($l,$photos) ?><span><?= h($l['title']) ?> × <?= (int)$l['qty'] ?></span><em><?= billMoney($l['qty']*$l['cents']) ?></em></div><?php endforeach; ?>
+<?php $tier=guestLevel(guestPaidCents((int)$p['client_id'])); ?>
+<p>Рівень гостя · <b><?= $tier['name'] ?></b> · Кешбек <?= $tier['rate'] ?>% від сплаченої суми</p>
 <form method="post" data-total="<?= $sum ?>" data-max="<?= $max ?>">
 <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>"><input type="hidden" name="order" value="<?= $id ?>">
 <input type="hidden" name="due" value="<?= $sum ?>">

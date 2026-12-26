@@ -23,7 +23,11 @@ $money=static fn($n)=>number_format($n/100,2,',',' ').' ₴';
 foreach(query("SELECT *,UNIX_TIMESTAMP(created_at) AS stamp FROM obi_inbox WHERE client_id=:uid ORDER BY id DESC LIMIT $limit",compact('uid')) as $r){
     $ref=(int)$r['ref_id'];
     $event=$r['event_code'];
-    if ($r['topic']==='bill'){
+    if ($r['topic']==='tier'){
+        $title='Новий рівень · '.$event;
+        $text='Вітаємо! Нова ставка кешбеку діє з наступної оплати.';
+        $url='/profile.php';
+    }elseif ($r['topic']==='bill'){
         $title="Чек № $ref · Оплачено";
         $text='Кешбек +'.$money($r['earned']);
         if ($r['spent']) $text.=' · Списано бонусів '.$money($r['spent']);

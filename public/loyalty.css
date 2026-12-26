@@ -1,0 +1,8 @@
+#guest .pass.tier,#summary section.tier{background:radial-gradient(circle at 85% 125%,transparent 29%,#ffffff38 29.3%,transparent 29.6%),linear-gradient(118deg,#062e27,var(--tier));color:#fff}
+.tier.Bronze{--tier:#78432c}
+.tier.Silver{--tier:#455e73}
+.tier.Gold{--tier:#775413}
+.tier.Platinum{--tier:#443d68}
+.tier b{display:inline-block;background:#fff3cc;color:#133c32;padding:3px 12px;border-radius:30px;letter-spacing:.04em}
+.tier-progress{font-size:14px;margin-top:12px}
+.tier-progress progress{display:block;width:100%;max-width:390px;height:12px;accent-color:#ffdb86;margin-bottom:4px}
