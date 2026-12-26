@@ -51,6 +51,9 @@ $roleLabels = [
 </div>
 
 <nav aria-label="Розділи">
+        <?php if (in_array($currentUser["role"], ["admin","waiter","chef"], true)): ?>
+            <a href="/kitchen.php">Кухня</a>
+        <?php endif; ?>
         <?php foreach ($entities as $key => $item): ?>
     <?php if (!canAccess($currentUser['role'], $key, 'list')) continue; ?>
             <a href="<?= h(url($key)) ?>" <?= $section === $key ? 'aria-current="page"' : '' ?>><?= h($item['title']) ?></a>

@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{margin:0;background:#03281f;color:#fff6e3;font:16px/1.45 system-ui}
+header,.bar,.row,h2,li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:12px 5%;background:#001f18;border-bottom:1px solid #887340}
+a{color:#f6d58b;text-underline-offset:4px}
+.brand{display:flex;align-items:center;text-decoration:none;font:bold 34px Georgia}
+.brand:before{content:"";width:46px;height:48px;margin-right:8px;background:url(/obiimy-original.png) 4.3% 33% / 153.6px 102.4px no-repeat;mix-blend-mode:lighten}
+main{width:90%;max-width:1580px;margin:auto}
+h1,h2,h3{font-family:Georgia,serif;margin:0}
+h1{font-size:clamp(34px,4vw,52px)}
+.bar{margin:26px 0}
+#sync{margin-left:auto;font-size:14px}
+#queue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;padding-bottom:40px}
+.new{--ink:#14549a;--dot:#80baff}
+.preparing{--ink:#984000;--dot:#ffb159}
+.ready{--ink:#05633f;--dot:#7adca5}
+section{background:#ffffff09;border:1px solid #ffffff24;border-radius:20px;padding:15px}
+h2{padding:3px 4px 14px;font-size:25px}
+h2:before{content:"";width:11px;height:11px;background:var(--dot);border-radius:50%}
+h2 span{margin-left:auto;color:var(--dot);font:600 18px system-ui}
+.empty{text-align:center;color:#c2d3c8;padding:24px 0}
+article{border-radius:14px;background:#fff7e7;color:#073429;padding:18px;overflow-wrap:anywhere}
+article+article{margin-top:16px}
+h3{font-size:29px}
+strong{color:var(--ink);border:1px solid;border-radius:24px;padding:4px 12px;font-size:14px}
+p{margin:6px 0}
+.timing{font-size:14px;margin:12px 0;color:#48584f;gap:4px}
+.timing b{color:var(--ink);font-variant-numeric:tabular-nums}
+ul{padding:0}
+li{border-top:1px solid #dfd6bf;padding:10px 0;flex-wrap:nowrap}
+li b{white-space:nowrap}
+button{cursor:pointer;width:100%;border:none;border-radius:10px;background:#073e30;color:#ffdf98;font:600 16px system-ui;padding:14px}
+button:hover{background:#105642}
+:focus-visible{outline:3px solid #eaa740;outline-offset:3px}
+@media(max-width:1020px){#queue{grid-template-columns:1fr}main{max-width:650px}.bar{margin:14px 0}#sync{order:3;width:100%}}

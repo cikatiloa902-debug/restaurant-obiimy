@@ -8,7 +8,7 @@ $links = [
 ?>
 <header class="obi">
     <div class="obar">
-        <a class="ologo" href="/"><img src="/obiimy-mark.svg" width="40" height="40" alt="" style="vertical-align:middle;margin-right:8px">Обійми</a>
+        <a class="ologo" href="/"><span aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-right:8px;width:46px;height:48px;background:url(/obiimy-original.png) 4.3% 33% / 153.6px 102.4px no-repeat;mix-blend-mode:lighten"></span>Обійми</a>
         <nav aria-label="Розділи">
             <?php foreach ($links as $page => [$label, $href]): ?>
                 <a href="<?= h($href) ?>" <?= $activePage === $page ? 'aria-current="page"' : '' ?>><?= h($label) ?></a>

@@ -35,6 +35,10 @@ if (!in_array($tab, ['orders', 'reservations'], true)) {
 }
 
 $isOrders = $tab === 'orders';
+if ($isOrders) {
+    require __DIR__ . "/../src/history.php";
+    exit;
+}
 
 $title = $isOrders
     ? 'Мої замовлення'
