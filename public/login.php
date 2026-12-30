@@ -84,7 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: 22px;
         }
     </style>
-    <link rel="stylesheet" href="/guest-entry.css">
+    <script src="/obiimy.js?v=entry1" data-entry></script>
+    <link rel="stylesheet" href="/guest-entry.css?v=2">
 </head>
 <body class="login-page">
     <div class="login-card">

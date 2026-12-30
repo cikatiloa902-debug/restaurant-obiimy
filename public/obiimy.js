@@ -1,4 +1,5 @@
 (() => {
+  const entry = document.currentScript?.hasAttribute('data-entry');
   const clock = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   });
@@ -7,6 +8,10 @@
     const hour = Number(time.slice(0, 2));
     const period = hour < 5 || hour >= 22 ? 'night' :
       hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
+    if (entry) {
+      document.documentElement.dataset.room = period;
+      return;
+    }
     document.querySelector('.ohall').dataset.period = period;
     if (document.querySelector(".catalog")) document.body.dataset.room = period;
     document.querySelector('#kyiv').textContent = 'Київ · ' + time;
@@ -17,6 +22,7 @@
       'Меню доступне цілодобово';
   }
   refresh();
+  window.addEventListener('pageshow', refresh);
   setInterval(refresh, 10000);
   document.addEventListener('visibilitychange', refresh);
 })();

@@ -1,5 +1,9 @@
+html[data-room=morning]{--entry-scene:url("/room/morning.webp?v=3")}
+html[data-room=day]{--entry-scene:url("/room/day.webp?v=3")}
+html[data-room=evening]{--entry-scene:url("/room/evening.webp?v=3")}
+html[data-room=night]{--entry-scene:url("/room/night.webp?v=3")}
 body:is(.register-page,.login-page){
-  background:linear-gradient(#021e1780,#001c17ad),url(/room/evening.webp) center/cover fixed #052f25;
+  background:linear-gradient(#021e1780,#001c17ad),var(--entry-scene,url(/room/day.webp?v=3)) center/cover fixed #052f25;
   padding:clamp(12px,4vw,44px);box-sizing:border-box;min-height:100dvh
 }
 body :is(.register-card,.login-card){
