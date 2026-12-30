@@ -34,7 +34,7 @@ $activePage='orders';
 <link rel="stylesheet" href="/basket.css">
 <link rel="stylesheet" href="/history.css">
 <script defer src="/obiimy.js?v=room1"></script>
-<script defer src="/basket.js?v=repeat1" data-csrf="<?= h(csrfToken()) ?>"></script>
+<script defer src="/basket.js?v=capacity1" data-capacities="<?= h(json_encode(hallCapacities())) ?>" data-csrf="<?= h(csrfToken()) ?>"></script>
 <script defer src="/history.js"></script>
 </head><body data-room="day">
 <?php require __DIR__.'/obiimy.php'; ?>

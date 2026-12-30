@@ -97,6 +97,24 @@
       input.oninput=()=>{values[label]=input.value;input.setCustomValidity('');};
       return input;
     });
+    if (m === 'У закладі') {
+      const [table, guests] = inputs;
+      const capacities = JSON.parse(document.querySelector('script[data-capacities]').dataset.capacities);
+      const hint = el(form, 'small', '');
+      hint.setAttribute('aria-live', 'polite');
+      function validateSeats() {
+        const limit = capacities[table.valueAsNumber];
+        const error = limit && guests.valueAsNumber > limit
+          ? 'Забагато гостей. Змініть столик або кількість гостей.' : '';
+        table.setCustomValidity(table.value && !limit ? 'Оберіть столик від 1 до 16.' : '');
+        guests.setCustomValidity(error);
+        hint.textContent = limit
+          ? 'Кількість місць за столиком — ' + limit + '. ' + error
+          : 'Столики № 1–4 мають 2 місця, № 5–16 — 4 місця.';
+      }
+      form.addEventListener('input', validateSeats);
+      validateSeats();
+    }
     el(form,'button','Перевірити замовлення').className='primary';
     form.onsubmit=e=>{
       e.preventDefault();

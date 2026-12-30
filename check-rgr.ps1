@@ -15,6 +15,9 @@ try {
 require '/var/www/src/db.php';
 function verify($ok,$check){if(!$ok)throw new Exception($check);echo "OK $check\n";}
 require '/var/www/src/helpers.php';
+foreach ([1,2,3,4] as $n) verify(hallFits($n,2) && !hallFits($n,3) && !hallFits($n,4),"two seats $n");
+foreach (range(5,16) as $n) verify(hallFits($n,4) && !hallFits($n,5),"four seats $n");
+verify(!hallFits(0,1) && !hallFits(17,1) && !hallFits(2,0),'invalid table or guests');
 require '/var/www/src/orders.php';
 require '/var/www/src/permissions.php';
 verify(!validCsrf(),'missing CSRF token rejected');

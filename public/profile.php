@@ -67,7 +67,7 @@ $catalog=true;
 <link rel="stylesheet" href="/loyalty.css?v=2"><title><?=$onlySaved?"Обране":"Мій профіль"?> · Обійми</title>
 <link rel="stylesheet" href="/obiimy.css"><link rel="stylesheet" href="/profile.css">
 <link rel="stylesheet" href="/basket.css">
-<script defer src="/basket.js?v=3" data-csrf="<?=h(csrfToken())?>"></script>
+<script defer src="/basket.js?v=capacity1" data-capacities="<?= h(json_encode(hallCapacities())) ?>" data-csrf="<?=h(csrfToken())?>"></script>
 <body class="guest"><?php require __DIR__.'/../src/obiimy.php'; ?>
 <main id="guest">
 <?php if($onlySaved): ?>

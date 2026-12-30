@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 
+function hallCapacities(): array
+{
+    return array_fill(1, 4, 2) + array_fill(5, 12, 4);
+}
+
+function hallFits(int $table, int $guests): bool
+{
+    return $guests >= 1 && $guests <= (hallCapacities()[$table] ?? 0);
+}
+
 function h(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

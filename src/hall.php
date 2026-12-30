@@ -37,7 +37,7 @@ $busy=function() use($ts,$zone,$day,$edit){
       OR (s.begins > :lo AND s.begins < :hi))',
       ['edit'=>$edit,'day'=>$day,'last'=>$last,'earlyLo'=>$ts-7200,'lo'=>$ts-7200,'hi'=>$ts+7200])->fetchAll(PDO::FETCH_COLUMN);
 };
-$fits=static fn($i)=>$i>4 || $guests<=2;
+$fits=static fn($i)=>hallFits($i, $guests);
 $error=$start<=$now?'Виберіть майбутній час.':'';
 $params=compact('day','hour','guests');
 $params+=compact('edit','revision');
@@ -88,7 +88,7 @@ $catalog=true;
 <title>Мої бронювання | Обійми</title>
 <link rel="stylesheet" href="/obiimy.css"><link rel="stylesheet" href="/basket.css">
 <link rel="stylesheet" href="/hall.css?v=16">
-<script defer src="/basket.js?v=3" data-csrf="<?= h(csrfToken()) ?>"></script>
+<script defer src="/basket.js?v=capacity1" data-capacities="<?= h(json_encode(hallCapacities())) ?>" data-csrf="<?= h(csrfToken()) ?>"></script>
 </head><body>
 <?php require __DIR__.'/obiimy.php'; ?>
 <main class="hall">

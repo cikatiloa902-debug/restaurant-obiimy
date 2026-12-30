@@ -42,7 +42,8 @@ try {
     ensureOrder($labels&&count($labels)===count($fields));
     $data=['Спосіб'=>$mode];
     foreach($labels as $n=>$label){
-        $v=trim($fields[$n]??'');
+        ensureOrder(is_string($fields[$n]??null));
+        $v=trim($fields[$n]);
         ensureOrder(strlen($v)<=600&&($v!==''||$n>=4));
         if($mode==='У закладі') ensureOrder(preg_match('/^[1-9][0-9]{0,3}$/D',$v));
         if($label==='Телефон') ensureOrder(preg_match('/^[+]?[0-9]{9,15}$/D',$v));
@@ -52,6 +53,14 @@ try {
             ensureOrder($when>$now,'Оберіть майбутній час на сьогодні за Києвом.');
         }
         if($v!=='') $data[$label]=$v;
+    }
+    if ($mode === 'У закладі') {
+        $table = (int)$data['Стіл'];
+        $capacity = hallCapacities()[$table] ?? 0;
+        ensureOrder($capacity && query('SELECT table_no FROM obi_hall WHERE table_no=:n FOR SHARE',
+            ['n'=>$table])->fetchColumn(), 'Оберіть наявний столик від 1 до 16.');
+        ensureOrder(hallFits($table, (int)$data['Гостей']),
+            "За столиком № $table кількість місць — $capacity. Змініть столик або кількість гостей.");
     }
     $lines=[];
     foreach($items as $i){
