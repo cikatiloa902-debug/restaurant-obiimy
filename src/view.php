@@ -9,10 +9,12 @@
     <link rel="stylesheet" href="/obiimy.css">
     <script defer src="/obiimy.js?v=room1"></script>
     <link rel="stylesheet" href="/catalog.css">
+    <link rel="stylesheet" href="/dish.css">
+    <script defer src="/dish.js"></script>
     <link rel="stylesheet" href="/room.css?v=2">
     <script defer src="/catalog.js?v=2"></script>
     <link rel="stylesheet" href="/basket.css">
-    <script defer src="/basket.js?v=3" data-csrf="<?= h(csrfToken()) ?>"></script>
+    <script defer src="/basket.js?v=4" data-csrf="<?= h(csrfToken()) ?>"></script>
 <?php endif; ?>
 <?php if (in_array($currentUser['role'], ['admin','waiter'], true)): ?>
 <link rel="stylesheet" href="/staff.css">

@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
-    <title>Вхід | Ресторан</title>
+    <title>Вхід | Обійми</title>
     <link rel="stylesheet" href="/style.css">
     <style>
         .login-page {
@@ -84,10 +84,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: 22px;
         }
     </style>
+    <link rel="stylesheet" href="/guest-entry.css">
 </head>
 <body class="login-page">
     <div class="login-card">
-        <h1>Ресторан</h1>
+        <h1>Обійми</h1>
         <p class="login-subtitle">
             Вхід до системи
         </p>

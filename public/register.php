@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
-    <title>Реєстрація | Ресторан</title>
+    <title>Реєстрація | Обійми</title>
     <link rel="stylesheet" href="/style.css">
     <style>
         .register-page {
@@ -134,11 +134,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: 20px;
         }
     </style>
+    <link rel="stylesheet" href="/guest-entry.css">
 </head>
 <body class="register-page">
 <div class="register-card">
 
-    <h1>Ресторан</h1>
+    <h1>Обійми</h1>
     <p class="subtitle">Створення облікового запису</p>
 
     <?php foreach ($errors as $error): ?>

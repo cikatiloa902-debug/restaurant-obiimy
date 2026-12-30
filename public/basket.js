@@ -42,6 +42,7 @@
     catch { open.title='Кошик доступний лише на цій сторінці'; }
     for(const b of document.querySelectorAll('.basket-add')) {
       const item=items.find(i=>i.id===b.dataset.id);
+      b.dataset.inBasket=String(item?.qty || 0);
       b.dataset.label=item?'У кошику · '+item.qty+'  +':'＋ До кошика';
       b.disabled=item?.qty>=99;
     }
@@ -200,12 +201,20 @@
       repeating=false;
     }
   });
-  for(const b of document.querySelectorAll('.basket-add')) b.onclick=()=>{
+  function addPortions(b, qty) {
     const id=b.dataset.id;
     const current=items.find(i=>i.id===id);
-    if(current) current.qty=Math.min(99,current.qty+1);
-    else items.push({id,name:b.closest('article').querySelector('h2').textContent,price:Number(b.dataset.price),qty:1});
+    if (!Number.isInteger(qty) || qty < 1 || (current?.qty || 0) + qty > 99) return false;
+    if(current) current.qty+=qty;
+    else items.push({id,name:b.closest('article').querySelector('h2').textContent,price:Number(b.dataset.price),qty});
     update();
-  };
+    return true;
+  }
+  for (const b of document.querySelectorAll('.basket-add')) {
+    b.onclick = () => addPortions(b, 1);
+    b.addEventListener('dish-add', event => {
+      if (addPortions(b, event.detail)) event.preventDefault();
+    });
+  }
   update();
 })();

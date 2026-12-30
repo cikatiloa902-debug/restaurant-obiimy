@@ -71,12 +71,13 @@ try {
             $rows = query($sql, $section === 'food'
                 ? ['first_kind' => 'food', 'second_kind' => 'combo']
                 : ['first_kind' => 'drink', 'second_kind' => 'drink'])->fetchAll();
-            $parts = [];
+            $componentIds = $parts = [];
             if ($section === 'food') {
-                $components = query("SELECT p.combo_id, p.is_gift, i.title
+                $components = query("SELECT p.combo_id, p.is_gift, i.id, i.title
                     FROM obi_component p JOIN obi_item i ON i.id = p.item_id
                     ORDER BY p.combo_id, p.is_gift, i.id")->fetchAll();
                 foreach ($components as $part) {
+                    $componentIds[$part['combo_id']][] = (int)$part['id'];
                     $parts[$part['combo_id']][] = $part['title'] . ($part['is_gift'] ? ' (у подарунок)' : '');
                 }
             }

@@ -6,7 +6,7 @@ $photos = array_flip([4,7,12,9,5,151,17,13,20,14,132,128]);
 <section class="catalog">
     <h1><?= h($title) ?></h1>
     <div class="tools">
-        <input id="find-item" type="search" placeholder="Пошук за назвою або складом" aria-label="Пошук у меню">
+        <input id="find-item" type="search" placeholder="Назва або склад набору" aria-label="Пошук у меню">
         <?php if (count($cuisines) > 1): ?>
             <select id="cuisine" aria-label="Кухня">
                 <option value="">Усі кухні</option>
@@ -29,7 +29,7 @@ $photos = array_flip([4,7,12,9,5,151,17,13,20,14,132,128]);
             $key = (int) $item['id'];
             $image = $photos[$key] ?? null;
         ?>
-            <article data-category="<?= h($item['category']) ?>" data-cuisine="<?= h($item['cuisine']) ?>">
+            <article data-components="<?= h(json_encode($componentIds[$key] ?? [])) ?>" data-category="<?= h($item['category']) ?>" data-cuisine="<?= h($item['cuisine']) ?>">
                 <?php if (is_file(__DIR__ . "/../html/menu/$key.webp")): ?>
                     <img class="menu-picture" src="/menu/<?= $key ?>.webp" alt="" loading="lazy" width="334" height="290">
                 <?php elseif ($image !== null): ?>
