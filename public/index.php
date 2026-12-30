@@ -83,11 +83,15 @@ try {
             }
         } elseif (isset($entity['count'])) {
             $term = '%' . strtr($search, ['=' => '==', '%' => '=%', '_' => '=_']) . '%';
-            $bindings = ['number' => $term, 'client' => $term, 'status' => $term];
-            $index = 0;
-            foreach ($entity['fields']['order_status'][3] as $code => $caption) {
-                $matches = preg_match('~' . preg_quote($search, '~') . '~iu', $caption);
-                $bindings['s' . $index++] = $matches ? $code : null;
+            if ($section === 'catalog') {
+                $bindings = ['term' => $term];
+            } else {
+                $bindings = ['number' => $term, 'client' => $term, 'status' => $term];
+                $index = 0;
+                foreach ($entity['fields']['order_status'][3] as $code => $caption) {
+                    $matches = preg_match('~' . preg_quote($search, '~') . '~iu', $caption);
+                    $bindings['s' . $index++] = $matches ? $code : null;
+                }
             }
             $total = (int) query($entity['count'], $bindings)->fetchColumn();
             $pageSize = 8;
@@ -119,6 +123,9 @@ try {
                     $section,
                     $id
                 )->rowCount() === 0) {
+                    if ($section === 'catalog') {
+                        redirect(url($section), 'Позицію не видалено. Перевірте обране, відгуки та наявність запису.', 'error');
+                    }
                     http_response_code(404);
                     $message = 'Запис не знайдено.';
                 } else {
@@ -152,6 +159,17 @@ try {
                     $values[$name] = input($_POST, $name, $field[1] !== 'password');
                 }
                 [$data, $errors] = validateForm($fields, $choices, $values, $entity['product'] ?? false);
+                if ($section === 'catalog') {
+                    foreach (['available_from','available_until'] as $key) {
+                        if ($data[$key] !== null && !preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9](:00)?$/D', $data[$key])) {
+                            $errors[$key] = 'Введіть час від 00:00 до 23:59.';
+                        }
+                    }
+                    if (($data['available_from'] === null) !== ($data['available_until'] === null)
+                        || ($data['available_from'] !== null && substr($data['available_from'],0,5) === substr((string)$data['available_until'],0,5))) {
+                        $errors['available_until'] = 'Вкажіть два різні значення часу або залиште обидва поля порожніми.';
+                    }
+                }
                 if (!$errors) {
                     try {
                         if ($compound) {

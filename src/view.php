@@ -122,7 +122,7 @@ $roleLabels = [
                 <?php if (isset($entity['count'])): ?>
                     <form class="search" method="get">
                         <input type="hidden" name="section" value="<?= h($section) ?>">
-                        <input type="search" aria-label="Пошук замовлень" name="q" maxlength="100" value="<?= h($search) ?>" placeholder="Номер, клієнт або статус">
+                        <input type="search" aria-label="Пошук" name="q" maxlength="100" value="<?= h($search) ?>" placeholder="<?= $section === 'catalog' ? 'Назва позиції' : 'Номер, клієнт або статус' ?>">
                         <button class="button" type="submit">Знайти</button>
                         <?php if ($search !== ''): ?>
                             <a class="button" href="<?= h(url($section)) ?>">Очистити</a>

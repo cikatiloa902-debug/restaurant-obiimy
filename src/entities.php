@@ -11,6 +11,38 @@ $reservations = 'SELECT r.reservation_id AS id, CONCAT(r.reserved_date, " · с�
                  FROM reservation r JOIN `user` u ON u.user_id = r.user_id ORDER BY r.reserved_date DESC, r.reservation_id DESC';
 
 return [
+    'catalog' => [
+        'title' => 'Меню гостей',
+        'description' => 'Страви та напої в каталозі. Склад наборів визначено в базі даних.',
+        'pk' => 'id',
+        'fields' => [
+            'title' => ['Назва', 'text', true, 150],
+            'kind' => ['Тип', 'select', true, ['food'=>'Страва','drink'=>'Напій']],
+            'collection_id' => ['Кухня', 'select', true, 'SELECT id,title FROM obi_collection ORDER BY title'],
+            'category_id' => ['Категорія', 'select', true, 'SELECT id,title FROM obi_category ORDER BY title'],
+            'price' => ['Ціна, ₴', 'money', true],
+            'portion' => ['Розмір порції', 'integer', true],
+            'unit' => ['Одиниця', 'select', true, ['г'=>'г','мл'=>'мл']],
+            'prep_minutes' => ['Приготування, хв', 'integer', true],
+            'available_from' => ['Початок подачі (ГГ:ХХ)', 'text', false, 8],
+            'available_until' => ['Кінець подачі (ГГ:ХХ)', 'text', false, 8],
+        ],
+        'columns' => ['title'=>'Назва','cuisine'=>'Кухня','category'=>'Категорія','price'=>'Ціна, ₴'],
+        'list' => "SELECT i.id,i.title,c.title AS cuisine,k.title AS category,i.price FROM obi_item i
+                   JOIN obi_collection c ON c.id=i.collection_id JOIN obi_category k ON k.id=i.category_id
+                   WHERE i.kind<>'combo' AND i.title LIKE :term ESCAPE '=' ORDER BY i.id DESC LIMIT :limit OFFSET :offset",
+        'count' => "SELECT COUNT(*) FROM obi_item WHERE kind<>'combo' AND title LIKE :term ESCAPE '='",
+        'get' => "SELECT * FROM obi_item WHERE id=:id AND kind<>'combo'",
+        'insert' => 'INSERT INTO obi_item(title,kind,collection_id,category_id,price,portion,unit,prep_minutes,available_from,available_until)
+                     VALUES (:title,:kind,:collection_id,:category_id,:price,:portion,:unit,:prep_minutes,:available_from,:available_until)',
+        'update' => "UPDATE obi_item SET title=:title, kind=:kind, collection_id=:collection_id, category_id=:category_id,
+                     price=:price, portion=:portion, unit=:unit, prep_minutes=:prep_minutes,
+                     available_from=:available_from,available_until=:available_until WHERE id=:id AND kind<>'combo'",
+        'delete' => "DELETE FROM obi_item WHERE id=:id AND kind<>'combo'
+                     AND NOT EXISTS (SELECT 1 FROM obi_favorite WHERE item_id=obi_item.id)
+                     AND NOT EXISTS (SELECT 1 FROM obi_review WHERE item_id=obi_item.id)",
+        'unique' => ['title','Така назва вже є в меню.'],
+    ],
     'orders' => [
         'title' => 'Замовлення',
         'description' => 'Замовлення клієнтів та їхні статуси.',

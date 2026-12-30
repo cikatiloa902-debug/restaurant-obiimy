@@ -4,7 +4,7 @@
 <div class="foods">
 <?php foreach($saved as $dish): $dishId=(int)$dish['id']; ?>
 <article>
-<img src="/menu/<?=$dishId?>.webp" loading="lazy" alt="">
+<img src="<?= is_file(__DIR__.'/../html/menu/'.$dishId.'.webp') ? '/menu/'.$dishId.'.webp' : '/obiimy-mark.svg' ?>" loading="lazy" alt="">
 <h2><?=h($dish['title'])?></h2>
 <span><?=guestMoney(round(100*$dish['price']))?></span>
 <button type="button" class="basket-add" data-id="<?=$dishId?>" data-price="<?=(int)round(100*$dish['price'])?>" aria-label="До кошика — <?=h($dish['title'])?>"></button>

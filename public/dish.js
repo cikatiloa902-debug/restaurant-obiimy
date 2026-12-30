@@ -38,6 +38,7 @@
     const money = n => (n / 100).toLocaleString('uk-UA') + ' ₴';
     let qty = Math.min(1,max);
     get('[role=status]').textContent = '';
+    get('.dish-hero').onerror = function () { this.onerror = null; this.src = '/obiimy-mark.svg'; };
     get('.dish-hero').src = '/menu/' + add.dataset.id + '.webp';
     get('small').textContent = card.querySelector('small').textContent;
     get('h2').textContent = card.querySelector('h2').textContent;

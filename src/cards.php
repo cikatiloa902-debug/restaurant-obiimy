@@ -39,7 +39,7 @@ $can=$open && $stamp>time();
 <div class="trays">
 <?php foreach($lines as $line):
 $price=(int)round($line['price']*100); $quantity=(int)$line['qty']; $sum+=$price*$quantity; ?>
-<div><img loading="lazy" src="/menu/<?= (int)$line['id'] ?>.webp" alt="">
+<div><img loading="lazy" src="<?= is_file(__DIR__.'/../html/menu/'.(int)$line['id'].'.webp') ? '/menu/'.(int)$line['id'].'.webp' : '/obiimy-mark.svg' ?>" alt="">
 <b><?= h($line['title']) ?></b>
 <small><?= $quantity ?> × <?= number_format($price/100,2,',',' ') ?> ₴</small>
 <strong><?= number_format($price*$quantity/100,2,',',' ') ?> ₴</strong></div>
@@ -77,7 +77,7 @@ $price=(int)round($line['price']*100); $quantity=(int)$line['qty']; $sum+=$price
 <div class="dishes">
 <?php foreach($choices as $item=>$dish): ?>
 <div class="choice" data-category="<?= h($dish['category']) ?>">
-<img loading="lazy" alt="" src="/menu/<?= (int)$item ?>.webp">
+<img loading="lazy" alt="" src="<?= is_file(__DIR__.'/../html/menu/'.(int)$item.'.webp') ? '/menu/'.(int)$item.'.webp' : '/obiimy-mark.svg' ?>">
 <b><?= h($dish['title']) ?></b><span><?= h((string)$dish['price']) ?> ₴</span>
 <input type="hidden" name="cost[<?= (int)$item ?>]" value="<?= h((string)$dish['price']) ?>">
 <div class="stepper">

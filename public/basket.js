@@ -53,6 +53,7 @@
     for(const i of items) {
       const row=el(dialog,'div','');
       const pic=el(row,'img','');
+      pic.onerror = () => { pic.onerror = null; pic.src = '/obiimy-mark.svg'; };
       pic.src='/menu/'+encodeURIComponent(i.id)+'.webp';
       pic.alt='';
       el(row,'strong',i.name);
